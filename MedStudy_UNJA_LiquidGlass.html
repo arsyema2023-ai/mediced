@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedStudy UNJA — Pembelajaran Kedokteran Interaktif</title>
+<style>
+/* ===== LIQUID GLASS DESIGN SYSTEM ===== */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-hover: rgba(255, 255, 255, 0.12);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-border-strong: rgba(255, 255, 255, 0.28);
+  --glass-highlight: rgba(255, 255, 255, 0.35);
+  --primary: #14b8a6;
+  --primary-dark: #0f766e;
+  --accent: #06b6d4;
+  --accent-glow: rgba(6, 182, 212, 0.35);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dark: #0f172a;
+  --bg-deep: #020617;
+  --bg-mid: #0f172a;
+  --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg-deep);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* Animated gradient mesh background */
+.bg-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 15% 25%, rgba(20, 184, 166, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.10) 0%, transparent 55%),
+    linear-gradient(180deg, #020617 0%, #0f172a 40%, #1e293b 100%);
+  animation: meshMove 20s ease-in-out infinite alternate;
+}
+
+@keyframes meshMove {
+  0% { filter: hue-rotate(0deg); transform: scale(1); }
+  100% { filter: hue-rotate(15deg); transform: scale(1.05); }
+}
+
+/* Floating orbs for glass feel */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: -1;
+  opacity: 0.4;
+  animation: floatOrb 15s ease-in-out infinite;
+}
+.orb-1 { width: 400px; height: 400px; background: rgba(20,184,166,0.25); top: -100px; left: -100px; animation-delay: 0s; }
+.orb-2 { width: 350px; height: 350px; background: rgba(6,182,212,0.22); bottom: -80px; right: -80px; animation-delay: -5s; }
+.orb-3 { width: 300px; height: 300px; background: rgba(99,102,241,0.18); top: 40%; left: 60%; animation-delay: -10s; }
+
+@keyframes floatOrb {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(30px, -40px); }
+  66% { transform: translate(-20px, 30px); }
+}
+
+/* ===== GLASS COMPONENTS ===== */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.25),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.glass-strong {
+  background: rgba(255,255,255,0.10);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow:
+    0 12px 40px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.4);
+}
+
+.glass-btn {
+  background: rgba(255,255,255,0.10);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  padding: 10px 18px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.glass-btn:hover {
+  background: rgba(255,255,255,0.20);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--accent-glow);
+  border-color: var(--accent);
+}
+
+.glass-btn.active {
+  background: rgba(20,184,166,0.25);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.glass-input {
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 14px 18px;
+  color: var(--text-main);
+  font-size: 1rem;
+  width: 100%;
+  outline: none;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.glass-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(6,182,212,0.15);
+}
+
+.glass-input::placeholder { color: var(--text-muted); }
+
+/* ===== LAYOUT ===== */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px;
+  gap: 20px;
+}
+
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 20px;
+  height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.sidebar-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: -12px;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+}
+
+.nav-item:hover {
+  background: rgba(255,255,255,0.06);
+  color: var(--text-main);
+}
+
+.nav-item.active {
+  background: rgba(20,184,166,0.15);
+  color: var(--primary);
+  border-color: rgba(20,184,166,0.35);
+}
+
+.nav-icon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.top-bar {
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 500px;
+}
+
+.search-wrap .icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.search-wrap input {
+  padding-left: 44px;
+}
+
+.user-stats {
+  display: flex;
+  gap: 12px;
+}
+
+.stat-pill {
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--glass-border);
+  color: var(--text-muted);
+}
+
+.stat-pill span { color: var(--primary); margin-right: 4px; }
+
+/* ===== CONTENT PANELS ===== */
+.panel {
+  padding: 28px 32px;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-desc {
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  font-size: 0.95rem;
+}
+
+/* ===== DASHBOARD ===== */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.stat-card:hover { transform: translateY(-4px); }
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #fff, var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.progress-ring-wrap {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.progress-ring {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) calc(var(--pct) * 1%), rgba(255,255,255,0.08) 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.progress-ring::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(5px);
+}
+
+.progress-ring span {
+  position: relative;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+/* ===== MATERI LIST ===== */
+.materi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.materi-card {
+  padding: 22px;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.materi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.materi-card:hover::before { opacity: 1; }
+
+.materi-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  border-color: var(--glass-border-strong);
+}
+
+.materi-card .category {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.materi-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+
+.materi-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.materi-meta {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.bookmark-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--glass-border);
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.bookmark-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.bookmark-btn.saved { color: var(--warning); border-color: var(--warning); background: rgba(251,191,36,0.15); }
+
+/* ===== MATERI DETAIL ===== */
+.materi-header {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.materi-header h1 {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+}
+
+.materi-header .meta {
+  display: flex;
+  gap: 16px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.lang-toggle {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.lang-btn {
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0,0,0,0.2);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.lang-btn.active {
+  background: rgba(20,184,166,0.2);
+  color: var(--primary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.content-body {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #cbd5e1;
+}
+
+.content-body h2 {
+  font-size: 1.3rem;
+  color: #fff;
+  margin: 28px 0 12px;
+  padding-left: 14px;
+  border-left: 3px solid var(--primary);
+}
+
+.content-body h3 {
+  font-size: 1.1rem;
+  color: #e2e8f0;
+  margin: 20px 0 10px;
+}
+
+.content-body p { margin-bottom: 14px; }
+
+.content-body ul, .content-body ol {
+  margin: 12px 0 18px 22px;
+}
+
+.content-body li { margin-bottom: 8px; }
+
+.content-body strong { color: #fff; }
+
+.highlight-box {
+  background: rgba(20,184,166,0.10);
+  border: 1px solid rgba(20,184,166,0.25);
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin: 18px 0;
+}
+
+.highlight-box.danger {
+  background: rgba(248,113,113,0.08);
+  border-color: rgba(248,113,113,0.25);
+}
+
+.highlight-box.info {
+  background: rgba(6,182,212,0.08);
+  border-color: rgba(6,182,212,0.25);
+}
+
+/* ===== GLOSSARY & SINGKATAN ===== */
+.abc-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.abc-chip {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0,0,0,0.2);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.abc-chip:hover, .abc-chip.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.gloss-grid, .sing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.gloss-card, .sing-card {
+  padding: 20px;
+  transition: transform 0.3s ease;
+}
+
+.gloss-card:hover, .sing-card:hover { transform: translateY(-3px); }
+
+.gloss-term {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gloss-simple {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--glass-border);
+}
+
+.gloss-med {
+  font-size: 0.95rem;
+  color: #e2e8f0;
+  line-height: 1.6;
+}
+
+.sing-abbr {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.sing-full {
+  font-size: 0.95rem;
+  color: #e2e8f0;
+}
+
+.sing-mean {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+/* ===== FLASHCARDS ===== */
+.flash-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.flash-counter {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.flash-area {
+  perspective: 1200px;
+  max-width: 600px;
+  margin: 0 auto 24px;
+  height: 320px;
+}
+
+.flash-card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.flash-card-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+.flash-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+
+.flash-front {
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(24px);
+}
+
+.flash-back {
+  background: rgba(6,182,212,0.10);
+  backdrop-filter: blur(24px);
+  transform: rotateY(180deg);
+  border-color: rgba(6,182,212,0.3);
+}
+
+.flash-q {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.flash-hint {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.flash-a {
+  font-size: 1.15rem;
+  color: #fff;
+  line-height: 1.6;
+}
+
+.flash-simple {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--glass-border);
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.flash-nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ===== QUIZ ===== */
+.quiz-wrap {
+  max-width: 700px;
+}
+
+.quiz-progress {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 10px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.quiz-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+.quiz-q {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-opt {
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+
+.quiz-opt:hover { background: rgba(255,255,255,0.08); }
+
+.quiz-opt.correct {
+  background: rgba(52,211,153,0.15);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.quiz-opt.wrong {
+  background: rgba(248,113,113,0.15);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.quiz-opt.disabled { pointer-events: none; opacity: 0.7; }
+
+.opt-letter {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.quiz-explanation {
+  margin-top: 18px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--glass-border);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  display: none;
+}
+
+.quiz-explanation.show { display: block; }
+
+.quiz-result {
+  text-align: center;
+  padding: 40px;
+}
+
+.quiz-result h2 {
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+}
+
+/* ===== NOTES ===== */
+.notes-textarea {
+  width: 100%;
+  min-height: 300px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  padding: 18px;
+  color: var(--text-main);
+  font-size: 1rem;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+  font-family: inherit;
+}
+
+.notes-textarea:focus { border-color: var(--accent); }
+
+.note-save-hint {
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* ===== BOOKMARKS ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state .icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .app-container { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    position: relative;
+    top: 0;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .sidebar-logo { margin-bottom: 0; }
+  .nav-item { flex: 1; min-width: 120px; justify-content: center; }
+  .materi-grid { grid-template-columns: 1fr; }
+  .gloss-grid, .sing-grid { grid-template-columns: 1fr; }
+  .flash-area { height: 280px; }
+}
+
+@media (max-width: 600px) {
+  .panel { padding: 20px; }
+  .top-bar { flex-direction: column; align-items: stretch; }
+  .user-stats { justify-content: center; }
+  .progress-ring-wrap { flex-direction: column; text-align: center; }
+}
+
+/* ===== UTILITIES ===== */
+.hidden { display: none !important; }
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge-teal { background: rgba(20,184,166,0.2); color: var(--primary); }
+.badge-blue { background: rgba(6,182,212,0.2); color: var(--accent); }
+.badge-amber { background: rgba(251,191,36,0.2); color: var(--warning); }
+.badge-red { background: rgba(248,113,113,0.2); color: var(--danger); }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="app-container">
+  <!-- SIDEBAR -->
+  <aside class="sidebar glass">
+    <div class="sidebar-logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      MedStudy UNJA
+    </div>
+    <div class="sidebar-sub">Fakultas Kedokteran & Ilmu Kesehatan</div>
+
+    <div class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" data-view="materi" onclick="switchView('materi')">
+      <span class="nav-icon">📚</span> Materi Lengkap
+    </div>
+    <div class="nav-item" data-view="glossary" onclick="switchView('glossary')">
+      <span class="nav-icon">🔍</span> Istilah Medis
+    </div>
+    <div class="nav-item" data-view="singkatan" onclick="switchView('singkatan')">
+      <span class="nav-icon">🔤</span> Singkatan Medis
+    </div>
+    <div class="nav-item" data-view="flashcards" onclick="switchView('flashcards')">
+      <span class="nav-icon">🧠</span> Flash Card
+    </div>
+    <div class="nav-item" data-view="bookmarks" onclick="switchView('bookmarks')">
+      <span class="nav-icon">🔖</span> Bookmark
+    </div>
+    <div class="nav-item" data-view="notes" onclick="switchView('notes')">
+      <span class="nav-icon">📒</span> Catatan Pribadi
+    </div>
+
+    <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--glass-border);">
+      <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;">
+        <strong style="color: var(--primary);">Versi Sederhana</strong> tersedia di setiap materi untuk memudahkan pemahaman mahasiswa.
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- TOP BAR -->
+    <div class="top-bar glass-strong">
+      <div class="search-wrap">
+        <span class="icon">🔎</span>
+        <input type="text" class="glass-input" id="globalSearch" placeholder="Cari materi, istilah medis, atau singkatan..." oninput="handleSearch(this.value)">
+      </div>
+      <div class="user-stats">
+        <div class="stat-pill"><span id="statMateri">0</span>/15 Materi</div>
+        <div class="stat-pill"><span id="statQuiz">0</span> Quiz</div>
+        <div class="stat-pill"><span id="statBookmark">0</span> Bookmark</div>
+      </div>
+    </div>
+
+    <!-- VIEWS -->
+    <div id="views">
+      <!-- DASHBOARD -->
+      <div id="view-dashboard" class="panel glass">
+        <div class="panel-title">📊 Dashboard Perkembangan Belajar</div>
+        <div class="panel-desc">Pantau progress belajar Anda secara real-time.</div>
+
+        <div class="dashboard-grid">
+          <div class="stat-card glass">
+            <div class="stat-value" id="dashMateri">0</div>
+            <div class="stat-label">Materi Dibaca</div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-value" id="dashQuiz">0%</div>
+            <div class="stat-label">Rata-rata Quiz</div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-value" id="dashFlash">0</div>
+            <div class="stat-label">Flashcard Dipelajari</div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-value" id="dashNotes">0</div>
+            <div class="stat-label">Catatan Aktif</div>
+          </div>
+        </div>
+
+        <div class="glass" style="padding: 24px;">
+          <h3 style="margin-bottom: 12px; font-size: 1.1rem;">Ringkasan Progress</h3>
+          <div class="progress-ring-wrap">
+            <div class="progress-ring" id="progressRing" style="--pct:0">
+              <span id="progressText">0%</span>
+            </div>
+            <div>
+              <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                Selesaikan membaca materi, mengerjakan quiz, dan meninjau flashcard untuk meningkatkan progress belajar Anda. Data tersimpan otomatis di perangkat ini.
+              </p>
+              <div style="margin-top: 12px;">
+                <button class="glass-btn" onclick="switchView('materi')">Mulai Belajar →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <h3 style="margin-bottom: 12px; font-size: 1.1rem;">Materi Terakhir Dibuka</h3>
+          <div id="recentMateri" class="materi-grid"></div>
+        </div>
+      </div>
+
+      <!-- MATERI LIST -->
+      <div id="view-materi" class="panel glass hidden">
+        <div class="panel-title">📚 Ringkasan Materi Lengkap</div>
+        <div class="panel-desc">Materi disusun berdasarkan pembelajaran FKIK Universitas Jambi. Klik kartu untuk membaca detail, mengerjakan quiz, dan menyimpan catatan.</div>
+        <div id="materiList" class="materi-grid"></div>
+      </div>
+
+      <!-- MATERI DETAIL -->
+      <div id="view-materi-detail" class="panel glass hidden">
+        <button class="glass-btn" onclick="switchView('materi')" style="margin-bottom: 16px;">← Kembali ke Materi</button>
+        <div id="materiDetailContent"></div>
+      </div>
+
+      <!-- GLOSSARY -->
+      <div id="view-glossary" class="panel glass hidden">
+        <div class="panel-title">🔍 Penjelasan Kata & Istilah Medis</div>
+        <div class="panel-desc">Setiap istilah dilengkapi dengan <strong>penjelasan sederhana</strong> (analogi mudah) dan <strong>definisi kedokteran</strong> (teknis).</div>
+        <div class="abc-filter" id="glossFilter"></div>
+        <div id="glossaryList" class="gloss-grid"></div>
+      </div>
+
+      <!-- SINGKATAN -->
+      <div id="view-singkatan" class="panel glass hidden">
+        <div class="panel-title">🔤 Kumpulan Singkatan Medis</div>
+        <div class="panel-desc">Singkatan dan akronim yang sering muncul dalam materi kedokteran beserta arti dan penjelasan lengkapnya.</div>
+        <div class="abc-filter" id="singFilter"></div>
+        <div id="singkatanList" class="sing-grid"></div>
+      </div>
+
+      <!-- FLASHCARDS -->
+      <div id="view-flashcards" class="panel glass hidden">
+        <div class="panel-title">🧠 Flash Card / Kartu Belajar</div>
+        <div class="panel-desc">Klik kartu untuk membaliknya. Pelajari istilah penting dari semua materi.</div>
+        <div class="flash-controls">
+          <div class="flash-counter">Kartu <span id="flashPos">1</span> dari <span id="flashTotal">0</span></div>
+          <div>
+            <select class="glass-input" id="flashFilter" style="width:auto; min-width:180px; padding: 8px 12px; font-size: 0.9rem;" onchange="renderFlashcards()">
+              <option value="all">Semua Materi</option>
+            </select>
+          </div>
+        </div>
+        <div class="flash-area" id="flashArea">
+          <div class="flash-card-inner" id="flashInner" onclick="flipFlash()">
+            <div class="flash-face flash-front">
+              <div class="flash-q" id="flashQ">Memuat...</div>
+              <div class="flash-hint">Klik kartu untuk melihat jawaban</div>
+            </div>
+            <div class="flash-face flash-back">
+              <div class="flash-a" id="flashA"></div>
+              <div class="flash-simple" id="flashSimple"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flash-nav">
+          <button class="glass-btn" onclick="prevFlash()">← Sebelumnya</button>
+          <button class="glass-btn" onclick="shuffleFlash()">🔀 Acak</button>
+          <button class="glass-btn" onclick="nextFlash()">Selanjutnya →</button>
+        </div>
+      </div>
+
+      <!-- QUIZ -->
+      <div id="view-quiz" class="panel glass hidden">
+        <button class="glass-btn" onclick="closeQuiz()" style="margin-bottom: 16px;">← Tutup Quiz</button>
+        <div id="quizContent" class="quiz-wrap"></div>
+      </div>
+
+      <!-- NOTES -->
+      <div id="view-notes" class="panel glass hidden">
+        <div class="panel-title">📒 Catatan Pribadi</div>
+        <div class="panel-desc">Tulis catatan Anda untuk setiap materi. Data disimpan otomatis di perangkat ini.</div>
+        <div style="margin-bottom: 16px;">
+          <select class="glass-input" id="noteSelect" style="max-width: 400px;" onchange="loadNote()">
+            <option value="">Pilih Materi...</option>
+          </select>
+        </div>
+        <textarea class="notes-textarea" id="noteArea" placeholder="Tulis catatan Anda di sini..."></textarea>
+        <div class="note-save-hint">Data tersimpan otomatis saat Anda mengetik.</div>
+      </div>
+
+      <!-- BOOKMARKS -->
+      <div id="view-bookmarks" class="panel glass hidden">
+        <div class="panel-title">🔖 Materi Tersimpan</div>
+        <div class="panel-desc">Kumpulan materi yang Anda bookmark untuk dibaca ulang.</div>
+        <div id="bookmarkList" class="materi-grid"></div>
+      </div>
+
+      <!-- SEARCH RESULTS -->
+      <div id="view-search" class="panel glass hidden">
+        <div class="panel-title">🔎 Hasil Pencarian</div>
+        <div class="panel-desc" id="searchDesc">Menampilkan hasil pencarian.</div>
+        <div id="searchResults"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ===== DATA MATERI ===== */
+const materials = [
+  {
+    id: 1,
+    title: "Limfadenopati Non-Neoplastik",
+    category: "Patologi Anatomi",
+    summary: "Pembesaran kelenjar getah bening akibat reaksi non-tumor: infeksi, autoimun, dan inflamasi kronik.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Apa itu Limfadenopati Non-Neoplastik?</strong> Ini adalah pembesaran kelenjar getah bening (KGB) yang <strong>bukan</strong> karena kanker. Biasanya karena infeksi, peradangan, atau gangguan daya tahan tubuh.</p>
+          <div class="highlight-box">
+            <strong>Analogi sederhana:</strong> KGB seperti pos polisi di tubuh. Kalau ada kecelakaan atau keributan (infeksi), pos polisi jadi ramai dan besar — itu normal, bukan karena pos polisinya jadi kanker.
+          </div>
+          <h2>Penyebab Umum</h2>
+          <ul>
+            <li><strong>Infeksi:</strong> Pilek, radang tenggorokan, TB, kucing garong (cat-scratch).</li>
+            <li><strong>Autoimun:</strong> Lupus, rheumatoid arthritis — daya tahan tubuh "salah sasaran".</li>
+            <li><strong>Penyakit endokrin:</strong> Gangguan tiroid, Addison.</li>
+          </ul>
+          <h2>Ciri KGB yang Aman vs Mencurigakan</h2>
+          <div class="two-col">
+            <div class="highlight-box info">
+              <strong>✅ Ciri Aman (Reaktif):</strong><br>
+              • Ukuran &lt; 1-2 cm<br>
+              • Lunak, bisa digerakkan<br>
+              • Nyeri tekan<br>
+              • Muncul saat sakit, hilang saat sembuh
+            </div>
+            <div class="highlight-box danger">
+              <strong>🚨 Ciri Mencurigakan:</strong><br>
+              • Keras, seperti batu<br>
+              • Tidak bisa digerakkan (menempel)<br>
+              • Tidak nyeri<br>
+              • Terus membesar &gt; 2-4 minggu<br>
+              • Lokasi di atas tulang selangka (supraklavikular)
+            </div>
+          </div>
+          <h2>Pola Hiperplasia KGB (Mikroskopis)</h2>
+          <ul>
+            <li><strong>Follicular hyperplasia:</strong> B-cell aktif, tampak seperti langit berbintang (starry-sky). Umum pada infeksi biasa.</li>
+            <li><strong>Paracortical hyperplasia:</strong> T-cell aktif, biasanya karena virus seperti EBV.</li>
+            <li><strong>Sinus histiocytosis:</strong> Makrofag banyak di sinus, sering di dekat tumor.</li>
+            <li><strong>Granulomatous:</strong> Ada gumpalan sel makrofag (epithelioid), bisa karena TB atau sarkoidosis.</li>
+          </ul>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definisi:</strong> Limfadenopati non-neoplastik adalah pembesaran lymph node akibat reaksi inflamasi, infeksi, imunologik, atau metabolik tanpa adanya transformasi neoplastik.</p>
+          <h2>Etiologi & Klasifikasi</h2>
+          <ul>
+            <li><strong>Infeksius:</strong> Bakteri (Staph, TB), virus (EBV, HIV), jamur, parasit (toxoplasmosis).</li>
+            <li><strong>Imunologik:</strong> SLE, rheumatoid arthritis, serum sickness, drug reaction.</li>
+            <li><strong>Endokrin & Lainnya:</strong> Addison disease, amyloidosis, Kawasaki, sarcoidosis, Castleman disease.</li>
+          </ul>
+          <h2>Approach Klinis (Patient Context & Node Characteristics)</h2>
+          <ul>
+            <li><strong>Age:</strong> Neonatus jarang palpable; anak &lt;5 th sering reactive; remaja/dewasa pertimbangkan Hodgkin/STD.</li>
+            <li><strong>Time course:</strong> Akut → infeksi; kronik/progresif → work-up lanjut (biopsy bila &gt;4-6 minggu).</li>
+            <li><strong>Size:</strong> Serviks/aksila &lt;1 cm, inguinal &lt;1.5 cm. Node &gt;2 cm meningkatkan suspicion malignancy.</li>
+            <li><strong>Location:</strong> Supraklavikular → red flag untuk metastasis intra-abdominal/thoraks (Virchow's node).</li>
+            <li><strong>Quality:</strong> Lunak/mobile/tender → inflamasi; hard/fixed → malignancy/fibrosis; fluctuant → abscess.</li>
+          </ul>
+          <h2>Histopatologi Pola Reaktif</h2>
+          <ul>
+            <li><strong>Follicular hyperplasia:</strong> Proliferasi germinal center B-cell dengan tingible-body macrophages → starry-sky pattern. DD: follicular lymphoma.</li>
+            <li><strong>Paracortical hyperplasia:</strong> Expansion zona T-cell (paracortex) oleh immunoblasts. DD: dermatopathic lymphadenopathy.</li>
+            <li><strong>Sinus histiocytosis:</strong> Dilatasi subcapsular/trabecular sinus oleh histiocytosis. DD: Rosai-Dorfman disease (SHML dengan emperipolesis).</li>
+            <li><strong>Granulomatous lymphadenitis:</strong> Aggregat makrofag teraktivasi (epithelioid cells) ± giant cells (Langhans). Necrotizing (TB) vs non-necrotizing (sarcoidosis).</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>Clinical Pearl:</strong> Toxoplasmosis trias histologi: follicular hyperplasia + ill-defined granulomas + marginal zone B-cell hyperplasia. Diagnosis konfirmasi dengan serologi.
+          </div>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "KGB yang lunak, mobile, dan nyeri tekan paling menunjukkan proses...", options: ["Reaktif/inflamasi", "Malignansi", "Tuberkulosis kronik", "Metastasis"], correct: 0, expl: "KGB reaktif akut biasanya lunak, mobile, dan nyeri karena edema kapsular serta inflamasi akut. KGB malignan cenderung keras, non-mobile, dan non-tender." },
+      { q: "Lokasi KGB yang merupakan red flag dan perlu evaluasi menyeluruh adalah...", options: ["Submandibular", "Axillary", "Supraclavicular", "Inguinal"], correct: 2, expl: "Supraclavicular lymphadenopathy (terutama kiri/Virchow's node) sangat mencurigakan untuk malignansi intra-abdominal atau thoraks." },
+      { q: "Pola hiperplasia KGB dengan tampilan starry-sky disebabkan oleh...", options: ["Tingible-body macrophages di germinal center", "Neutrophilic infiltrate di sinus", "Epithelioid granuloma dengan necrosis", "Plasma cell predominance"], correct: 0, expl: "Follicular hyperplasia menunjukkan germinal center aktif dengan tingible-body macrophages yang memakan debris apoptotic, menciptakan pola starry-sky." },
+      { q: "Granulomatous lymphadenitis dengan necrosis caseous dan giant cell Langhans paling khas untuk...", options: ["Sarcoidosis", "Tuberkulosis", "Kikuchi disease", "Cat-scratch disease"], correct: 1, expl: "TB lymphadenitis menunjukkan granuloma dengan central caseous necrosis dan Langhans giant cells. Sarcoidosis biasanya non-necrotizing." },
+      { q: "Kapan indikasi biopsy KGB paling tepat?", options: ["Semua KGB yang teraba", "KGB &gt;2 cm, keras, fixed, atau persisten &gt;4-6 minggu", "KGB saat demam", "KGB pada anak &lt;5 tahun dengan URI"], correct: 1, expl: "Biopsy dipertimbangkan bila node &gt;2 cm, keras, fixed, atau tidak membaik dalam 4-6 minggu. Anak &lt;5 tahun dengan URI umumnya reactive." }
+    ]
+  },
+  {
+    id: 2,
+    title: "Diagnostik Mikrobiologi Klinik",
+    category: "Mikrobiologi",
+    summary: "Prinsip pengambilan, penanganan, dan pemeriksaan spesimen untuk identifikasi agen infeksi.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Intinya:</strong> Untuk mengobati infeksi dengan tepat, dokter harus tahu "musuhnya" siapa. Caranya? Ambil sampel dari tubuh pasien (darah, dahak, urine, luka) dan periksa di lab.</p>
+          <div class="highlight-box">
+            <strong>Prinsip Dasar (Sederhana):</strong> Sampel yang bagus = hasil yang benar. Ambil sebelum minum antibiotik, dari tempat yang sakit, pakai wadah steril, dan kirim cepat.
+          </div>
+          <h2>Jenis Pemeriksaan</h2>
+          <ul>
+            <li><strong>Tinta Gram:</strong> Mewarnai bakteri untuk lihat bentuk dan warnanya (ungu = Gram positif, merah = Gram negatif).</li>
+            <li><strong>Tahan Asam (AFB):</strong> Untuk deteksi bakteri TB yang punya dinding tebal lilin.</li>
+            <li><strong>KOH:</strong> Mewarnai jamur.</li>
+            <li><strong>Kultur:</strong> Tumbuhkan bakteri di media agar untuk tahu jenisnya dan obat apa yang membunuhnya (uji kepekaan).</li>
+            <li><strong>PCR/Biomolekular:</strong> Deteksi DNA/RNA mikroba.</li>
+          </ul>
+          <h2>Cara Ambil Sampel yang Benar</h2>
+          <ul>
+            <li><strong>Urine:</strong> Porsi tengah (midstream) saat pipis, atau pungsi suprapubik (dari kandung kemih langsung) untuk hasil paling akurat.</li>
+            <li><strong>Darah:</strong> Ambil sebelum antibiotik, volume cukup (anak 1-5 mL, dewasa 10-20 mL), antisepsis kulit dengan alkohol 70% + povidone iodine.</li>
+            <li><strong>Dahak/Sputum:</strong> Pasien berdahak langsung ke pot steril, atau dari ETT (endotracheal tube) pada pasien ventilator.</li>
+            <li><strong>CSF (Cairan Otak):</strong> Sangat steril, minimal 1 mL, harus segera diperiksa, tidak boleh disimpan di kulkas.</li>
+            <li><strong>Tinja:</strong> Ambil saat diare akut, sebelum antibiotik, minimal 5 gram, masukkan medium transport Cary-Blair.</li>
+          </ul>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definisi:</strong> Diagnostik mikrobiologi klinik adalah serangkaian pemeriksaan laboratorium untuk mendeteksi, mengidentifikasi, dan menentukan kerentanan agen infeksi guna mendukung terapi yang rasional.</p>
+          <h2>Prinsip Pengambilan Spesimen</h2>
+          <ul>
+            <li>Diambil <strong>sebelum</strong> pemberian antimikroba.</li>
+            <li>Lokasi representative, volume cukup, wadah steril, identitas lengkap.</li>
+            <li>Dikirim secepatnya dengan formulir permintaan yang lengkap.</li>
+          </ul>
+          <h2>Teknik Pemeriksaan</h2>
+          <ul>
+            <li><strong>Direct examination:</strong> Gram stain (differensiasi Gram positif/negatif berdasarkan peptidoglycan wall), Ziehl-Neelsen (AFB untuk Mycobacterium), KOH (fungi), dark-field microscopy (spirochetes).</li>
+            <li><strong>Kultur:</strong> Isolasi primer pada media selektif/diferensial; identifikasi dengan biokimia; uji kepekaan antimikroba (Kirby-Bauer/E-test/MIC).</li>
+            <li><strong>Serologi & Biomolekular:</strong> Deteksi antibodi/antigen; PCR/NAAT untuk identifikasi genetik patogen.</li>
+          </ul>
+          <h2>Spesimen Khusus</h2>
+          <ul>
+            <li><strong>Urine:</strong> Midstream clean-catch (cuci meatus, buka labia/foreskin, tampung porsi tengah 30-60 mL). Suprapubic aspiration = gold standard untuk bayi.</li>
+            <li><strong>Darah:</strong> Perbandingan darah:media = 1:10 (aerob/anaerob/thioglycolate). Sistem transport anaerob untuk isolasi anaerob.</li>
+            <li><strong>Abses:</strong> Aspirat dari dinding abses dengan spuit steril; swab tidak direkomendasikan karena kontaminasi surface flora.</li>
+            <li><strong>Jaringan/Biopsi:</strong> Dilarang menggunakan formalin untuk pemeriksaan mikrobiologi (mematikan kuman). Gunakan media cair (BHI broth untuk aerob, Middlebrook 7H9 untuk TB).</li>
+          </ul>
+          <div class="highlight-box info">
+            <strong>Critical Value:</strong> CSF harus diproses dalam waktu &lt;1 jam puncentesis. Jika tidak mungkin, inkubator 37°C lebih baik daripada kulkas untuk Neisseria meningitidis.
+          </div>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Pemeriksaan mikrobiologi untuk deteksi Mycobacterium tuberculosis menggunakan...", options: ["Pewarnaan Gram", "Pewarnaan Tahan Asam (AFB)", "Pewarnaan Giemsa", "KOH"], correct: 1, expl: "Mycobacterium memiliki dinding sel mengandung mycolic acid yang tahan terhadap pewarnaan Gram, sehingga memerlukan teknik acid-fast (Ziehl-Neelsen)." },
+      { q: "Volume darah yang ideal untuk kultur anaerob pada orang dewasa adalah...", options: ["1-2 mL", "5 mL", "10-20 mL", "50 mL"], correct: 2, expl: "Perbandingan darah:media adalah 1:10. Volume 10-20 mL pada dewasa memberikan kemungkinan isolasi yang optimal untuk aerob dan anaerob." },
+      { q: "Metode pengambilan urine gold standard pada bayi adalah...", options: ["Urine bag", "Midstream", "Suprapubic aspiration", "Urine kateter"], correct: 2, expl: "Suprapubic aspiration menghindari kontaminasi flora perineum dan memberikan hasil yang paling akurat, terutama pada bayi." },
+      { q: "Spesimen yang TIDAK BOLEH disimpan di lemari es sebelum pemeriksaan adalah...", options: ["Darah", "Urine", "Tinja", "CSF"], correct: 3, expl: "CSF harus segera diproses karena patogen seperti Neisseria meningitidis sangat labil. Penyimpanan dingin dapat merusak organisme." },
+      { q: "Untuk kultur anaerob dari abses tertutup, teknik pengambilan yang tepat adalah...", options: ["Swab dari permukaan luka", "Aspirat dari dinding abses dengan spuit steril", "Kapas dari dasar luka terbuka", "Biopsy jaringan dengan formalin"], correct: 1, expl: "Abses tertutup harus diaspirasi dengan spuit steril dari dinding abses. Swab permukaan terkontaminasi dan formalin mematikan kuman." }
+    ]
+  },
+  {
+    id: 3,
+    title: "Farmakokinetik (ADME)",
+    category: "Farmakologi",
+    summary: "Perjalanan obat dalam tubuh: absorpsi, distribusi, metabolisme, ekskresi, dan faktor yang memengaruhinya.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Apa itu Farmakokinetik?</strong> Ilmu tentang "perjalanan obat" di dalam tubuh — dari masuk sampai keluar. Singkatnya: <strong>ADME</strong>.</p>
+          <div class="highlight-box">
+            <strong>ADME (Analogi Perjalanan):</strong><br>
+            <strong>A</strong>bsorpsi = Masuk gerbang tol<br>
+            <strong>D</strong>istribusi = Kirim paket ke alamat tujuan<br>
+            <strong>M</strong>etabolisme = Proses di gudang (hati)<br>
+            <strong>E</strong>kskresi = Buang sampah ke toilet (ginjal)
+          </div>
+          <h2>Absorpsi (Masuk ke Darah)</h2>
+          <ul>
+            <li><strong>Oral (minum):</strong> Paling praktis. Tapi obat bisa rusak di lambung atau dihancurkan hati duluan (metabolisme lintas pertama).</li>
+            <li><strong>Suntik IV:</strong> Langsung masuk darah, efek paling cepat, bioavailabilitas 100%.</li>
+            <li><strong>Oles (topikal):</strong> Hanya untuk area tertentu, efek sistemik minimal.</li>
+            <li><strong>Koyo (transdermal):</strong> Lewat kulit, efek lambat tapi bertahan lama.</li>
+          </ul>
+          <h2>Distribusi (Obat ke Jaringan)</h2>
+          <ul>
+            <li>Obat yang <strong>lemak-sukar-air</strong> (lipofilik) mudah masuk ke otak dan jaringan lemak.</li>
+            <li>Obat yang terikat protein plasma (seperti albumin) tidak bisa keluar dari pembuluh darah.</li>
+            <li>Volume distribusi (Vd): bayangan seberapa luas obat "menyebar" di tubuh.</li>
+          </ul>
+          <h2>Metabolisme (Ubah Bentuk di Hati)</h2>
+          <ul>
+            <li>Hati adalah "pabrik pengolahan" utama obat menggunakan enzim <strong>CYP450</strong>.</li>
+            <li>Fase I: oksidasi, reduksi, hidrolisis → obat jadi lebih polar.</li>
+            <li>Fase II: konjugasi (glukuronidasi, sulfasi) → siap dibuang.</li>
+            <li><strong>Induser:</strong> Mempercepat metabolisme obat lain (contoh: rifampin).</li>
+            <li><strong>Inhibitor:</strong> Memperlambat metabolisme obat lain (contoh: ketoconazole).</li>
+          </ul>
+          <h2>Ekskresi (Keluar dari Tubuh)</h2>
+          <ul>
+            <li>Ginjal utama: filtrasi glomerulus + sekresi tubulus + reabsorpsi.</li>
+            <li>pH urine memengaruhi ionisasi obat → memengaruhi pembuangan.</li>
+            <li><strong>Waktu paruh (T1/2):</strong> Waktu obat berkurang setengahnya. Setelah 4-5 T1/2, obat mencapai kadar tunak (steady state).</li>
+          </ul>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definisi:</strong> Farmakokinetik adalah studi perjalanan obat dalam tubuh mencakup Absorpsi, Distribusi, Metabolisme, dan Ekskresi (ADME) yang menentukan hubungan antara dosis dan konsentrasi obat dalam darah serta efek terapeutik.</p>
+          <h2>Absorpsi</h2>
+          <ul>
+            <li><strong>Rute enteral:</strong> Oral (metabolisme lintas pertama di hepar), sublingual/bukal (hindari first-pass), rektal (partial first-pass).</li>
+            <li><strong>Rute parenteral:</strong> IV (bioavailabilitas 100%, onset tercepat), IM/SC (absorpsi via pembuluh darah perifer).</li>
+            <li><strong>Rute lain:</strong> Inhalasi (epitel paru, onset cepat), transdermal (absorpsi lambat, durasi diperpanjang), intrathecal (hindari BBB).</li>
+            <li><strong>Faktor:</strong> Luas permukaan, aliran darah, waktu kontak, lipofilisitas, motilitas GI, interaksi makanan/obat.</li>
+          </ul>
+          <h2>Distribusi</h2>
+          <ul>
+            <li><strong>Ikatan protein plasma:</strong> Obat asam lemah → albumin; obat basa lemah → α1-glikoprotein. Hanya obat bebas (unbound) yang terdistribusi aktif.</li>
+            <li><strong>Volume distribusi (Vd):</strong> Volume hipotetikal yang menggambarkan sebaran obat. Vd besar → obat lipofilik/menyebab ke jaringan lemak. Vd kecil → obat hidrofilik/terikat protein.</li>
+            <li><strong>Blood-Brain Barrier (BBB):</strong> Struktur tight junction endothelial otak; hanya obat lipofilik kecil yang menembus. Sawar uri memiliki karakteristik serupa saluran cerna.</li>
+          </ul>
+          <h2>Metabolisme (Biotransformasi)</h2>
+          <ul>
+            <li><strong>Fase I (CYP450):</strong> Oksidasi, reduksi, hidrolisis. Isoform utama: CYP3A4 (30%), CYP2D6 (4%), CYP2C9 (10%), CYP1A2 (15%).</li>
+            <li><strong>Fase II (Konjugasi):</strong> UDP-glucuronosyltransferase (UGT), N-acetyltransferase (NAT), Glutathione-S-transferase (GST).</li>
+            <li><strong>Kinetik:</strong> Zero-order (enzim saturated, jumlah tetap dimetabolisme per waktu) vs First-order (fraksi tetap, kecepatan proportional dengan konsentrasi).</li>
+            <li><strong>Interaksi:</strong> Inducer (meningkatkan ekspresi enzim, menurunkan kadar obat substrat) vs Inhibitor (menurunkan aktivitas enzim, meningkatkan kadar obat substrat).</li>
+          </ul>
+          <h2>Ekskresi & Klinik</h2>
+          <ul>
+            <li><strong>Ginjal:</strong> Filtrasi glomerulus (obat bebas, ukuran kecil), sekresi tubulus aktif (transport carrier), reabsorpsi pasif (lipofilik/non-ion).</li>
+            <li><strong>Modifikasi pH urine:</strong> Alkalinisasi (NaHCO3) meningkatkan ekskresi asam lemah (salisilat, fenobarbital). Asidifikasi (NH4Cl) meningkatkan ekskresi basa lemah (amphetamine, quinine).</li>
+            <li><strong>Parameter:</strong> Cmax (kadar puncak), Tmax (waktu ke puncak), T1/2 (waktu paruh), AUC (area under curve), bioavailabilitas (F = AUCoral/AUCiv × 100%).</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>Klinis:</strong> Pemberian berulang dengan interval tetap mencapai steady state dalam 4-5 × T1/2. Perubahan T1/2 pada gagal ginjal/hepatik memerlukan penyesuaian dosis.
+          </div>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Rute pemberian obat dengan bioavailabilitas 100% dan tanpa proses absorpsi adalah...", options: ["Oral", "Intramuskular", "Intravena", "Transdermal"], correct: 2, expl: "IV bypass absorpsi karena obat langsung masuk ke sirkulasi sistemik. Bioavailabilitasnya secara definisi 100%." },
+      { q: "Organ utama yang bertanggung jawab atas metabolisme lintas pertama obat oral adalah...", options: ["Ginjal", "Hati", "Lambung", "Paru-paru"], correct: 1, expl: "Obat oral diabsorpsi ke vena porta → hati → metabolit sebelum masuk sirkulasi sistemik. Ini adalah first-pass metabolism." },
+      { q: "Enzim paling berperan dalam metabolisme fase I obat di hati adalah...", options: ["CYP3A4", "CYP2D6", "CYP1A2", "CYP2E1"], correct: 0, expl: "CYP3A4 menyumbang ~30% metabolisme obat dan merupakan isoform paling melimpah di hepar serta usus." },
+      { q: "Volume distribusi (Vd) yang besar menunjukkan obat tersebut...", options: ["Terikat kuat protein plasma", "Hidrofilik", "Lipofilik dan menyebar ke jaringan", "Tidak terdistribusi ke jaringan"], correct: 2, expl: "Vd besar mengindikasikan obat lipofilik yang menembus membran sel dan menyebar luas ke jaringan ekstravaskular termasuk lemak." },
+      { q: "Waktu yang diperlukan untuk mencapai steady state pada pemberian obat berulang adalah...", options: ["1 × T1/2", "2 × T1/2", "3 × T1/2", "4-5 × T1/2"], correct: 3, expl: "Steady state tercapai saat rate eliminasi = rate absorpsi, yang terjadi setelah 4-5 waktu paruh." }
+    ]
+  },
+  {
+    id: 4,
+    title: "Inflammation and Repair",
+    category: "Patologi Anatomi",
+    summary: "Mekanisme inflamasi akut & kronik, mediator, serta proses perbaikan jaringan (regenerasi & fibrosis).",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Inflamasi = Peradangan.</strong> Ini respons tubuh melawan "penyerbu" (bakteri, virus, benda asing) atau memperbaiki luka. Ada 5 tanda klasik:</p>
+          <div class="highlight-box">
+            <strong>5 Tanda Cardinal (Celsus + Virchow):</strong><br>
+            🔴 <strong>Rubor</strong> (Kemerahan) — 🌡️ <strong>Calor</strong> (Panas) — ⚡ <strong>Dolor</strong> (Nyeri) — 🎈 <strong>Tumor</strong> (Bengkak) — 🚫 <strong>Functio laesa</strong> (Gangguan fungsi)
+          </div>
+          <h2>Inflamasi Akut (Cepat & Singkat)</h2>
+          <ul>
+            <li><strong>Vasodilatasi:</strong> Pembuluh darah melebar → darah banyak ke lokasi → merah & panas.</li>
+            <li><strong>Increased permeability:</strong> Dinding pembuluh bocor → cairan & protein keluar → bengkak (edema).</li>
+            <li><strong>Emigrasi leukosit:</strong> Sel darah putih (neutrofil) keluar dari pembuluh ke jaringan untuk "memakan" musuh.</li>
+          </ul>
+          <h2>Mediator Inflamasi ("Pesan Kimia")</h2>
+          <ul>
+            <li><strong>Histamin:</strong> Dari sel mast, menyebabkan pembuluh melebar dan bocor.</li>
+            <li><strong>Prostaglandin:</strong> Dari asam arakidonat, menyebabkan nyeri & demam. Dihambat oleh aspirin/ibuprofen (NSAID).</li>
+            <li><strong>Leukotriene:</strong> Menarik leukosit, menyebabkan bronkospasme (asma).</li>
+            <li><strong>Komplemen (C3a, C5a):</strong> Anafilatoksin (bikin pembuluh bocor) dan kemotaksis (panggil neutrofil).</li>
+          </ul>
+          <h2>Inflamasi Kronik (Lama & Berkepanjangan)</h2>
+          <ul>
+            <li>Dominasi <strong>mononuclear cells</strong>: makrofag, limfosit, plasma cells.</li>
+            <li>Ada <strong>destruksi jaringan</strong>, <strong>angiogenesis</strong> (pembentukan pembuluh baru), dan <strong>fibrosis</strong> (jaringan parut).</li>
+            <li><strong>Granulomatous:</strong> Bentuk khusus dengan gumpalan makrofag aktif (epithelioid cells) dan giant cells. Contoh: TB, sarkoidosis.</li>
+          </ul>
+          <h2>Repair (Perbaikan Jaringan)</h2>
+          <ul>
+            <li><strong>Regeneration:</strong> Jaringan kembali normal (contoh: hati, epitel kulit).</li>
+            <li><strong>Fibrosis/Scar:</strong> Jaringan tidak bisa regenerasi penuh, diganti collagen. Contoh: luka besar, infark miokard.</li>
+            <li><strong>Primary intention:</strong> Luka rapi (bedah), sembuh cepat, parut minimal.</li>
+            <li><strong>Secondary intention:</strong> Luka besar/terbuka, sembuh lambat dengan granulasi tissue dan kontraksi.</li>
+          </ul>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definisi:</strong> Inflamasi adalah respons vaskular dan seluler jaringan terhadap injury (infeksi, trauma, iskemia, imun) yang bertujuan mengeliminasi agen injurious dan memulai repair.</p>
+          <h2>Acute Inflammation</h2>
+          <ul>
+            <li><strong>Vascular events:</strong> Vasodilation (histamin, NO, prostacyclin) → increased blood flow (rubor, calor) → stasis → margination leukocytes.</li>
+            <li><strong>Vascular permeability:</strong> Gaps antar endothelial cells (histamin, bradykinin, leukotrienes) → exudation (transudate vs exudate: protein tinggi, specific gravity &gt;1.020, banyak sel).</li>
+            <li><strong>Cellular events:</strong> Rolling (selectin-mediated) → adhesion (integrin: LFA-1, Mac-1 pada ICAM-1) → transmigration/diapedesis (PECAM-1/CD31) → chemotaxis (C5a, LTB4, IL-8).</li>
+          </ul>
+          <h2>Key Mediators</h2>
+          <ul>
+            <li><strong>Vasoactive amines:</strong> Histamine (mast cell, basophil) → vasodilation & permeability. Serotonin (platelets).</li>
+            <li><strong>Arachidonic acid metabolites:</strong> COX pathway → prostaglandins (PGI2, PGE2: vasodilation, pain, fever); LOX pathway → leukotrienes (LTB4: chemotaxis; LTC4/D4/E4: bronchospasm, permeability). Lipoxin = anti-inflamasi.</li>
+            <li><strong>Complement:</strong> C3a/C5a (anaphylatoxins: mast cell degranulation, vasodilation); C3b/iC3b (opsonization); C5b-9 (MAC lisis).</li>
+            <li><strong>Cytokines:</strong> TNF-α, IL-1 (endothelial activation, fever, acute phase response); IL-6 (CRP synthesis); IL-8 (neutrophil chemotaxis); IFN-γ (macrophage activation).</li>
+          </ul>
+          <h2>Chronic Inflammation</h2>
+          <ul>
+            <li><strong>Cells:</strong> Macrophages (classical M1 vs alternative M2), lymphocytes (Th1/Th2), plasma cells, eosinophils.</li>
+            <li><strong>Tissue destruction:</strong> Enzim lisosomal (collagenase, elastase), ROS, NO.</li>
+            <li><strong>Angiogenesis:</strong> VEGF, FGF, TGF-β → granulation tissue (fibroblasts + new vessels + myxoid matrix).</li>
+            <li><strong>Fibrosis:</strong> TGF-β → fibroblast → myofibroblast → collagen type III (early) → type I (mature scar).</li>
+          </ul>
+          <h2>Granulomatous Inflammation</h2>
+          <ul>
+            <li>Aggregat makrofag teraktivasi (epithelioid cells) dengan fusiform nuclei dan abundant pink cytoplasm.</li>
+            <li>Langhans giant cells: nuclei arranged peripherally in horseshoe pattern (TB).</li>
+            <li>Foreign body giant cells: nuclei scattered randomly (silica, suture).</li>
+            <li>Caseous necrosis: granular, cheese-like necrosis → TB. Non-caseous → sarcoidosis.</li>
+          </ul>
+          <h2>Tissue Repair</h2>
+          <ul>
+            <li><strong>Regeneration:</strong> Depends on proliferative capacity (labile, stable, permanent cells). Liver regeneration via hepatocyte proliferation & oval cell activation.</li>
+            <li><strong>Scar formation:</strong> Angiogenesis → granulation tissue → collagen deposition (type III→I) → remodeling (cross-linking, increased tensile strength, max ~80% of normal).</li>
+            <li><strong>Keloid:</strong> Scar extends beyond original wound margins (genetic predisposition, excess TGF-β signaling). Hypertrophic scar: confined to wound, may regress.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Mediator yang paling utama menyebabkan vasodilatasi dan peningkatan permeabilitas vaskular pada inflamasi akut awal adalah...", options: ["Prostaglandin", "Histamin", "Interleukin-1", "TNF-α"], correct: 1, expl: "Histamine adalah preformed mediator dari mast cells yang paling awal dilepaskan, menyebabkan vasodilation dan gap formation antar endothelial cells." },
+      { q: "Proses neutrofil keluar dari pembuluh darah ke jaringan melalui celah antar sel endotel disebut...", options: ["Margination", "Rolling", "Diapedesis/Transmigration", "Chemotaxis"], correct: 2, expl: "Diapedesis adalah migrasi leukocytes melalui endothelium. Margination = adherence ke dinding; rolling = loose attachment; chemotaxis = gerakan ke gradient kimiawi." },
+      { q: "Perbedaan utama keloid dengan hypertrophic scar adalah...", options: ["Keloid terbatas pada batas luka; hypertrophic meluas", "Keloid meluas melewati batas luka asli; hypertrophic terbatas", "Keloid hanya pada kulit hitam; hypertrophic universal", "Tidak ada perbedaan klinis"], correct: 1, expl: "Keloid grows beyond the original wound margins dan jarang regresi. Hypertrophic scar tetap confined to wound boundaries dan dapat regresi seiring waktu." },
+      { q: "Pola inflamasi kronik dengan epithelioid cells, Langhans giant cells, dan caseous necrosis paling khas untuk...", options: ["Sarcoidosis", "Crohn disease", "Tuberkulosis", "Leprosy"], correct: 2, expl: "TB adalah prototipe granulomatous inflammation dengan caseous necrosis. Sarcoidosis = non-caseating granulomas." },
+      { q: "Obat antiinflamasi nonsteroid (NSAID) seperti ibuprofen bekerja dengan menghambat...", options: ["Lipoxygenase", "Cyclooxygenase (COX)", "Phospholipase A2", "Cytokine receptor"], correct: 1, expl: "NSAID inhibit cyclooxygenase (COX-1 dan COX-2), thereby blocking prostaglandin synthesis yang menyebabkan pain, fever, dan vasodilation." }
+    ]
+  },
+  {
+    id: 5,
+    title: "Neoplasia (Benign vs Malignant)",
+    category: "Patologi Anatomi",
+    summary: "Pertumbuhan abnormal jaringan: karakteristik benign dan malignant, grading, staging, serta basis molekular kanker.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Neoplasia = Pertumbuhan Baru.</strong> Sel-sel tubuh yang tumbuh tidak normal, membentuk massa (tumor). Bisa jinak (benign) atau ganas (malignant/kanker).</p>
+          <div class="two-col">
+            <div class="highlight-box info">
+              <strong>Benign (Jinak):</strong><br>
+              • Lambat tumbuh<br>
+              • Terbatas di tempat asal<br>
+              • Ada kapsul (terbungkus)<br>
+              • Mirip jaringan normal<br>
+              • Tidak membunuh (tapi bisa tekan organ)
+            </div>
+            <div class="highlight-box danger">
+              <strong>Malignant (Ganas):</strong><br>
+              • Cepat tumbuh<br>
+              • Menyusup ke jaringan sekitar (invasif)<br>
+              • Menyebar jauh (metastasis)<br>
+              • Berbeda dari jaringan normal (anaplasia)<br>
+              • Bisa membunuh
+            </div>
+          </div>
+          <h2>8 Ciri Khas Kanker (Hallmarks of Cancer)</h2>
+          <ol>
+            <li>Tumbuh tanpa sinyal pertumbuhan (self-sufficiency in growth signals).</li>
+            <li>Tidak peduli sinyal berhenti (insensitivity to growth-inhibitory signals).</li>
+            <li>Anti mati program (evasion of apoptosis).</li>
+            <li>Bisa tumbuh terus menerus (limitless replicative potential).</li>
+            <li>Bikin pembuluh darah sendiri (sustained angiogenesis).</li>
+            <li>Bisa menyusup & menyebar (invasion & metastasis).</li>
+            <li>Metabolisme berubah (aerobic glycolysis/Warburg effect).</li>
+            <li>Hindari sistem imun (evasion of immune response).</li>
+          </ol>
+          <h2>Istilah Penting</h2>
+          <ul>
+            <li><strong>Dysplasia:</strong> Sel belum jadi kanker, tapi sudah tidak normal dan berantakan. Bisa balik normal jika penyebab dihilangkan.</li>
+            <li><strong>Carcinoma in situ:</strong> Kanker epitel yang masih di tempat asal, belum tembus basement membrane. Bisa sembuh total jika diangkat.</li>
+            <li><strong>Metastasis:</strong> Kanker pindah lewat getah bening (limfatik), darah (hematogen), atau menempel di rongga tubuh (seeding).</li>
+          </ul>
+          <h2>Grading & Staging</h2>
+          <ul>
+            <li><strong>Grading:</strong> Seberapa jauh sel kanker beda dari sel normal (G1 well-differentiated → G3 poorly differentiated).</li>
+            <li><strong>Staging (TNM):</strong> Seberapa luas penyebaran di tubuh. T = ukuran tumor, N = node (KGB), M = metastasis.</li>
+          </ul>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definisi:</strong> Neoplasia adalah pertumbuhan abnormal sel yang autonomous, excessive, dan uncoordinated dengan jaringan sekitar. Tumor terdiri dari parenchyma (neoplastic cells) dan stroma (connective tissue, vessels, inflammatory cells).</p>
+          <h2>Benign vs Malignant</h2>
+          <ul>
+            <li><strong>Benign:</strong> Well-circumscribed, encapsulated, slow-growing, well-differentiated, tidak invasif, tidak metastasize. Nomenklatur: suffix -oma (fibroma, lipoma, adenoma, papilloma).</li>
+            <li><strong>Malignant:</strong> Poorly circumscribed, invasive, rapid growth, anaplastic (lack of differentiation), dapat metastasize. Carcinoma = epithelial origin; Sarcoma = mesenchymal origin.</li>
+          </ul>
+          <h2>Differentiation & Anaplasia</h2>
+          <ul>
+            <li><strong>Dysplasia:</strong> Disordered growth dengan loss of uniformity dan architectural orientation. Belum neoplasma tetapi pre-neoplastic. Reversible jika stimulus dihilangkan.</li>
+            <li><strong>Carcinoma in situ:</strong> Full-thickness dysplasia pada epithelium tanpa breach basement membrane. 100% curable dengan eksisi lokal.</li>
+            <li><strong>Anaplasia (hallmarks):</strong> Pleomorphism, high N:C ratio (1:1), hyperchromatism, prominent nucleoli, abnormal mitoses (tripolar, quadripolar), loss of polarity, necrosis.</li>
+          </ul>
+          <h2>Hallmarks of Cancer (Hanahan & Weinberg)</h2>
+          <ol>
+            <li>Self-sufficiency in growth signals (oncogene activation: RAS, MYC).</li>
+            <li>Insensitivity to growth-inhibitory signals (loss of tumor suppressor: RB, p53).</li>
+            <li>Evasion of apoptosis (mutasi p53, overexpression BCL-2).</li>
+            <li>Limitless replicative potential (telomerase reactivation).</li>
+            <li>Sustained angiogenesis (VEGF, FGF overexpression).</li>
+            <li>Tissue invasion and metastasis (EMT: loss E-cadherin, protease secretion).</li>
+            <li>Reprogramming energy metabolism (Warburg effect: aerobic glycolysis).</li>
+            <li>Evasion of immune destruction (PD-L1 expression, loss of tumor antigens).</li>
+          </ol>
+          <h2>Molecular Basis</h2>
+          <ul>
+            <li><strong>Proto-oncogenes → Oncogenes:</strong> Gain-of-function mutations (point mutation, amplification, translocation). Contoh: BCR-ABL (CML), HER2/neu (breast cancer).</li>
+            <li><strong>Tumor suppressor genes:</strong> Loss-of-function (two-hit hypothesis). RB (retinoblastoma, G1/S checkpoint), TP53 (guardian of the genome, apoptosis, DNA repair).</li>
+            <li><strong>DNA repair genes:</strong> BRCA1/2 (homologous recombination repair), mismatch repair genes (Lynch syndrome).</li>
+          </ul>
+          <h2>Grading & Staging</h2>
+          <ul>
+            <li><strong>Grading:</strong> Histologic assessment of differentiation (G1 well-diff → G4 undifferentiated). Correlates dengan biologic behavior.</li>
+            <li><strong>Staging (TNM):</strong> T (tumor size/extent), N (regional lymph node involvement), M (distant metastasis). Determines prognosis and treatment protocol.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Ciri histopatologi yang paling khas untuk malignancy adalah...", options: ["Pleomorphism dan high N:C ratio", "Uniform cell size", "Low mitotic index", "Well-organized architecture"], correct: 0, expl: "Anaplasia ditandai oleh pleomorphism (variation size/shape), high nuclear:cytoplasmic ratio, hyperchromatic nuclei, dan abnormal mitotic figures." },
+      { q: "Tumor suppressor gene yang paling sering bermutasi pada kanker manusia dan berfungsi sebagai guardian of the genome adalah...", options: ["RB", "TP53", "BRCA1", "APC"], correct: 1, expl: "TP53 adalah tumor suppressor gene yang paling frequently mutated pada human cancers. Mengatur cell cycle arrest, DNA repair, dan apoptosis." },
+      { q: "Proses transformasi sel epitel menjadi mesenchymal yang memungkinkan invasi dan metastasis disebut...", options: ["Angiogenesis", "Apoptosis", "Epithelial-Mesenchymal Transition (EMT)", "Senescence"], correct: 2, expl: "EMT adalah proses kehilangan adhesi epitelial (E-cadherin downregulation) dan gain of migratory/invasive phenotype yang esensial untuk metastasis." },
+      { q: "Staging kanker yang menggambarkan ukuran tumor primer, status KGB regional, dan metastasis jarak disebut sistem...", options: ["FIGO", "TNM", "Dukes", "Ann Arbor"], correct: 1, expl: "TNM (Tumor, Node, Metastasis) adalah universal staging system untuk solid tumors. Grading berbeda: menggambarkan degree of differentiation." },
+      { q: "Prekursor lesion yang melibatkan full-thickness dysplasia epithelium namun belum breach basement membrane disebut...", options: ["Invasive carcinoma", "Carcinoma in situ", "Metaplasia", "Hyperplasia"], correct: 1, expl: "Carcinoma in situ adalah pre-invasive neoplasm dengan dysplastic changes full-thickness tetapi intact basement membrane. Masih 100% curable dengan eksisi lokal." }
+    ]
+  },
+  {
+    id: 6,
+    title: "Penggolongan Obat & Penentuan Dosis",
+    category: "Farmakologi",
+    summary: "Sistem klasifikasi obat di Indonesia, perhitungan dosis, dan prinsip pengobatan rasional.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Obat di Indonesia digolongkan</strong> berdasarkan keamanan dan aturan peredarannya. Ada obat bebas, obat bebas terbatas, obat keras, narkotika, psikotropika, dan obat esensial.</p>
+          <h2>Golongan Obat (Sederhana)</h2>
+          <ul>
+            <li><strong>Obat Bebas (OTC):</strong> Lingkaran hijau. Bisa dibeli tanpa resep. Contoh: paracetamol untuk demam ringan.</li>
+            <li><strong>Obat Bebas Terbatas:</strong> Lingkaran biru. Bisa dibeli tanpa resep tapi ada peringatan. Contoh: obat batuk tertentu.</li>
+            <li><strong>Obat Keras:</strong> Lingkaran merah dengan huruf K. Wajib resep dokter. Hanya dijual di apotek. Contoh: antibiotik, obat jantung.</li>
+            <li><strong>Narkotika:</strong> Obat penghilang rasa sakit kuat yang bisa bikin candu. Contoh: morfin, petidin. Pengawasan ketat.</li>
+            <li><strong>Psikotropika:</strong> Obat yang pengaruh ke pikiran/perilaku. Contoh: diazepam, fenobarbital.</li>
+            <li><strong>Obat Esensial:</strong> Obat paling penting yang harus tersedia di fasilitas kesehatan sesuai kebutuhan dasar.</li>
+          </ul>
+          <h2>Perhitungan Dosis Anak</h2>
+          <p>Anak bukan dewasa kecil! Dosis harus dihitung berdasarkan usia, berat badan, atau luas permukaan tubuh.</p>
+          <div class="highlight-box">
+            <strong>Rumus Clark (Berdasarkan BB):</strong><br>
+            Dosis anak = (Berat badan anak / 70) × Dosis dewasa<br><br>
+            <strong>Rumus Young (Berdasarkan Usia):</strong><br>
+            Dosis anak = Usia / (Usia + 12) × Dosis dewasa<br><br>
+            <strong>Berdasarkan BSA:</strong><br>
+            Dosis anak = (BSA anak / 1,73 m²) × Dosis dewasa
+          </div>
+          <h2>Prinsip Pengobatan Rasional</h2>
+          <ul>
+            <li><strong>Tepat indikasi:</strong> Obat sesuai penyakit.</li>
+            <li><strong>Tepat obat:</strong> Pilih obat yang paling efektif dan aman.</li>
+            <li><strong>Tepat pasien:</strong> Pertimbangkan usia, hamil, riwayat alergi.</li>
+            <li><strong>Tepat dosis:</strong> Jangan kurang, jangan berlebihan.</li>
+            <li><strong>Tepat cara:</strong> Oral, suntik, oles? Sesuaikan kondisi.</li>
+            <li><strong>Tepat waktu:</strong> Frekuensi dan durasi sesuai aturan.</li>
+          </ul>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Klasifikasi Obat di Indonesia (Permenkes No. 917/1993 & UU Narkotika/Psikotropika):</strong></p>
+          <h2>Golongan Berdasarkan Peredaran</h2>
+          <ul>
+            <li><strong>Obat Bebas (OTC):</strong> Lingkaran hijau. Dijual bebas tanpa resep. Efek samping ringan, aman untuk pengobatan mandiri.</li>
+            <li><strong>Obat Bebas Terbatas:</strong> Lingkaran biru. Dijual bebas dengan warning label (P. No. 1-6). Contoh: antasida, vitamin tertentu.</li>
+            <li><strong>Obat Keras:</strong> Lingkaran merah dengan huruf K. Hanya dengan resep dokter, dijual di apotek. Contoh: antibiotik, antihipertensi.</li>
+            <li><strong>Obat Wajib Apotek (OWA):</strong> Obat keras tertentu yang dapat diserahkan tanpa resep namun harus oleh apoteker (Keputusan Menkes 347, 924, 1176).</li>
+            <li><strong>Narkotika:</strong> Golongan I-III (UU 35/2009). Gol I: hanya untuk ilmu pengetahuan (ganja, kokain). Gol II: terapi pilihan terakhir (morphine, pethidine). Gol III: banyak digunakan (codeine).</li>
+            <li><strong>Psikotropika:</strong> Golongan I-IV. Psikoaktif, potensi ketergantungan/penyalahgunaan. Contoh: diazepam, haloperidol, fenobarbital.</li>
+            <li><strong>Prekursor Farmasi:</strong> Bahan baku potensial untuk narkotika/psikotropika (ephedrine, pseudoephedrine, KMnO4).</li>
+            <li><strong>Obat Esensial (DOEN):</strong> Daftar Obat Esensial Nasional berdasarkan WHO criteria: benefit-risk ratio, bioavailability, benefit-cost ratio, stabilitas.</li>
+          </ul>
+          <h2>Penentuan Dosis</h2>
+          <ul>
+            <li><strong>Berdasarkan usia:</strong> Young (n/(n+12) × Dd), Dilling (n/20 × Dd), Fried (m/150 × Dd), Gaubius (tabel usia).</li>
+            <li><strong>Berdasarkan berat badan:</strong> Clark (w/70 × Dd). Dosis sering tertulis mg/kgBB (contoh: amoxicillin 25-50 mg/kg/hari).</li>
+            <li><strong>Berdasarkan BSA:</strong> Mosteller formula √[(tinggi×berat)/3600]. Dosis = (BSA/1.73) × dosis dewasa.</li>
+            <li><strong>Liquid dosage calculation:</strong> Volume = (Dosis yang dibutuhkan / Kadar per satuan volume) × Volume larutan.</li>
+          </ul>
+          <h2>Pengobatan Rasional (Rational Prescribing)</h2>
+          <ul>
+            <li>Right diagnosis, right drug, right patient, right dose, right route, right time, right information, right monitoring.</li>
+            <li>Polifarmasi: penggunaan ≥5 obat bersamaan. Risiko: interaksi, adverse effects, non-adherence.</li>
+            <li>Interaksi obat: absorpsi (tetracycline + Fe), distribusi (warfarin + aspirin → protein binding), metabolisme (CYP induction/inhibition), ekskresi (probenecid + penicillin).</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Obat dengan tanda lingkaran merah dan huruf K di tengah merupakan golongan...", options: ["Obat bebas", "Obat bebas terbatas", "Obat keras", "Narkotika"], correct: 2, expl: "Obat keras ditandai dengan lingkaran merah dan huruf K (Keras). Hanya boleh dijual di apotek dengan resep dokter." },
+      { q: "Rumus perhitungan dosis anak berdasarkan berat badan yang paling umum digunakan adalah...", options: ["Young", "Dilling", "Clark", "Fried"], correct: 2, expl: "Rumus Clark: (Berat badan anak / 70) × Dosis dewasa. Rumus Young/Dilling/Fried berbasis usia." },
+      { q: "Narkotika golongan II menurut UU 35/2009 adalah obat yang...", options: ["Hanya untuk pengembangan ilmu pengetahuan", "Dapat digunakan dalam terapi pilihan terakhir", "Banyak digunakan dengan potensi ringan", "Tidak memiliki potensi ketergantungan"], correct: 1, expl: "Narkotika Gol II berkhasiat pengobatan, digunakan sebagai pilihan terakhir, dan memiliki potensi tinggi mengakibatkan ketergantungan (morphine, pethidine)." },
+      { q: "Penggunaan bersamaan lima jenis obat atau lebih yang tidak sesuai kebutuhan klinis disebut...", options: ["Monoterapi", "Polifarmasi", "Kombinasi tetap", "Terapi alternatif"], correct: 1, expl: "Polifarmasi adalah penggunaan ≥5 obat secara bersamaan atau penggunaan obat berlebihan yang tidak sesuai kebutuhan klinis, meningkatkan risiko interaksi dan efek samping." },
+      { q: "Kriteria obat esensial menurut WHO yang paling utama adalah...", options: ["Harga termurah", "Rasio manfaat-risiko paling menguntungkan pasien", "Diproduksi di negara berkembang", "Paten sudah habis"], correct: 1, expl: "Kriteria utama obat esensial WHO adalah benefit-risk ratio yang paling menguntungkan pasien, diikuti bioavailability, benefit-cost ratio, dan praktikalitas penggunaan." }
+    ]
+  },
+  {
+    id: 7,
+    title: "Prinsip Dasar Infeksi oleh Agen Infeksi",
+    category: "Mikrobiologi",
+    summary: "Rantai infeksi, karakteristik agen infeksi, tahapan infeksi, dan upaya pencegahan di fasilitas kesehatan.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Infeksi</strong> adalah masuknya "musuh kecil" (mikroba) ke tubuh, lalu berkembang biak dan menyebabkan sakit.</p>
+          <h2>Rantai Infeksi (5 Elemen)</h2>
+          <ol>
+            <li><strong>Agen:</strong> Virus, bakteri, jamur, parasit.</li>
+            <li><strong>Reservoir:</strong> Tempat mikroba tinggal (manusia, hewan, air, tanah).</li>
+            <li><strong>Portal keluar & masuk:</strong> Jalan mikroba keluar dari reservoir dan masuk ke tubuh baru (mulut, hidung, luka, gigitan nyamuk).</li>
+            <li><strong>Mode of transmission:</strong> Cara penyebaran — kontak langsung, udara, vektor, makanan.</li>
+            <li><strong>Host susceptible:</strong> Orang yang rentan (imun lemah, tidak divaksin, lansia).</li>
+          </ol>
+          <div class="highlight-box">
+            <strong>Cara putuskan rantai:</strong> Cuci tangan, vaksinasi, sanitasi, isolasi pasien, penggunaan APD (masker, sarung tangan), dan sterilisasi alat.
+          </div>
+          <h2>Karakteristik Agen Infeksi</h2>
+          <ul>
+            <li><strong>Virus:</strong> Sangat kecil, hidup di dalam sel (intraseluler), sulit dibunuh dengan antibiotik biasa.</li>
+            <li><strong>Bakteri:</strong> Bisa hidup sendiri, ada yang berdinding tebal (Gram positif) atau tipis (Gram negatif). Dibunuh antibiotik.</li>
+            <li><strong>Jamur:</strong> Mirip tumbuhan kecil, opportunistik (menyerang kalau imun turun).</li>
+            <li><strong>Parasit:</strong> Hidup dari tubuh inang. Protozoa (1 sel) atau cacing (besar).</li>
+          </ul>
+          <h2>Tahapan Infeksi</h2>
+          <ul>
+            <li><strong>Inkubasi:</strong> Mikroba masuk tapi belum ada gejala.</li>
+            <li><strong>Prodromal:</strong> Gejala ringan (mual, lemas).</li>
+            <li><strong>Sakit penuh:</strong> Gejala khas muncul.</li>
+            <li><strong>Konvalesens:</strong> Pemulihan.</li>
+          </ul>
+          <h2>Pencegahan Infeksi Nosokomial (Infeksi di RS)</h2>
+          <ul>
+            <li><strong>Asepsis:</strong> Usaha membasmi kuman di permukaan hidup (kulit) pakai antiseptik (betadine, alkohol 70%).</li>
+            <li><strong>Disinfeksi:</strong> Membunuh kuman di benda mati (klorin 0.5%).</li>
+            <li><strong>Sterilisasi:</strong> Membasmi SEMUA mikroba termasuk spora (autoklaf 121°C, oven kering 180°C).</li>
+          </ul>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definisi:</strong> Infeksi adalah proses invasi dan proliferasi mikroorganisme patogen di dalam tubuh host yang mengakibatkan gangguan homeostasis dan manifestasi klinis.</p>
+          <h2>Chain of Infection</h2>
+          <ul>
+            <li><strong>Infectious agent:</strong> Virulence, invasiveness, pathogenicity, infective dose.</li>
+            <li><strong>Reservoir:</strong> Manusia (acute/clinical case, carrier, chronic case), animals (zoonosis), environment (soil, water).</li>
+            <li><strong>Portal of exit/entry:</strong> Respiratory, gastrointestinal, genitourinary, skin/mucous membrane, transplacental, blood (vector-borne).</li>
+            <li><strong>Mode of transmission:</strong> Direct contact (droplet &lt;1m), indirect contact (fomite), airborne (droplet nuclei &gt;1m), vehicle (food/water/blood), vector (biological/mechanical).</li>
+            <li><strong>Susceptible host:</strong> Determined by immune status, age, nutrition, genetic factors, comorbidities, vaccination status.</li>
+          </ul>
+          <h2>Characteristics of Infectious Agents</h2>
+          <ul>
+            <li><strong>Viruses:</strong> Obligate intracellular parasites; replication via host machinery; antigenic drift/shift (influenza, HIV).</li>
+            <li><strong>Bacteria:</strong> Prokaryotic; classification by Gram stain (peptidoglycan thick vs thin + LPS), morphology (cocci/bacilli), oxygen requirement (aerobe/anaerobe).</li>
+            <li><strong>Fungi:</strong> Eukaryotic; opportunistic (Candida, Aspergillus pada immunocompromised); dimorphic (yeast vs mold).</li>
+            <li><strong>Parasites:</strong> Protozoa (unicellular: Plasmodium, Entamoeba) vs Helminths (multicellular: Ascaris, hookworm). Complex life cycles with intermediate/definitive hosts.</li>
+          </ul>
+          <h2>Stages of Infectious Disease</h2>
+          <ul>
+            <li><strong>Incubation period:</strong> Pathogen replication tanpa symptoms; duration determines quarantine period.</li>
+            <li><strong>Prodromal period:</strong> Non-specific symptoms (malaise, low-grade fever).</li>
+            <strong>Illness period:</strong> Peak symptoms with pathognomonic signs.</li>
+            <li><strong>Convalescence:</strong> Recovery and clearance; may include carrier state.</li>
+          </ul>
+          <h2>Healthcare-Associated Infection (HAI/Nosocomial) Prevention</h2>
+          <ul>
+            <li><strong>Standard precautions:</strong> Hand hygiene (WHO 5 moments), PPE (gloves, gown, mask, eye protection), safe injection practices, respiratory hygiene.</li>
+            <li><strong>Transmission-based precautions:</strong> Contact, Droplet, Airborne precautions.</li>
+            <li><strong>Environmental controls:</strong> Cleaning (removes organic matter), disinfection (eliminates most pathogens except spores), sterilization (eliminates all microbial life including spores).</li>
+            <li><strong>Antisepsis:</strong> Chemical reduction of microorganisms on living tissue (skin, mucosa). Agents: alcohol 70%, chlorhexidine 2-4%, povidone-iodine 7.5-10%.</li>
+            <li><strong>Sterilization methods:</strong> Steam autoclaving (121°C, 15 psi, 15-30 min), dry heat (160-180°C, 1-2 hr), chemical (glutaraldehyde 2-4%, ethylene oxide).</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Tahapan infeksi dimana patogen berkembang biak tanpa gejala klinis disebut periode...", options: ["Prodromal", "Inkubasi", "Konvalesens", "Sakit penuh"], correct: 1, expl: "Incubation period adalah interval antara exposure dengan onset symptoms pertama, dimana pathogen aktif replicate tanpa manifestasi klinis." },
+      { q: "Mikroorganisme yang bersifat intraseluler obligat dan replikasinya bergantung pada mesin sel inang adalah...", options: ["Bakteri", "Jamur", "Virus", "Cacing"], correct: 2, expl: "Virus adalah obligate intracellular parasites yang tidak memiliki apparatus translasi sendiri dan harus menggunakan ribosome host untuk replikasi." },
+      { q: "Proses eliminasi semua bentuk kehidupan mikroba termasuk spora menggunakan autoklaf 121°C selama 15-30 menit disebut...", options: ["Disinfeksi", "Dekontaminasi", "Sterilisasi", "Antisepsis"], correct: 2, expl: "Sterilisasi adalah proses eliminasi atau mematikan semua mikroorganisme termasuk bacterial endospores. Autoklaving dengan saturated steam under pressure adalah gold standard." },
+      { q: "Upaya pencegahan infeksi nosokomial yang paling fundamental dan efektif adalah...", options: ["Penggunaan antibiotik profilaksis", "Cuci tangan (hand hygiene)", "Isolasi semua pasien", "Pembersihan lantai dengan klorin"], correct: 1, expl: "Hand hygiene adalah single most effective measure untuk mengurangi transmission of pathogens di healthcare settings (WHO 5 Moments for Hand Hygiene)." },
+      { q: "Bakteri Gram negatif memiliki komponen dinding sel yang bersifat endotoksin dan dapat menyebabkan syok septik, yaitu...", options: ["Asam teikoat", "Peptidoglikan tebal", "Lipopolisakarida (LPS)", "Mycolic acid"], correct: 2, expl: "Lipopolysaccharide (LPS) adalah komponen outer membrane Gram-negative bacteria yang bertindak sebagai endotoxin, mengaktivasi macrophages dan cascade inflamasi yang dapat berakibat septic shock." }
+    ]
+  },
+  {
+    id: 8,
+    title: "Metabolisme Purin & Pirimidin",
+    category: "Biokimia",
+    summary: "Sintesis dan katabolisme basa nitrogen: purin dan pirimidin, regulasi, serta penyakit terkait.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Purin dan Pirimidin</strong> adalah "bata" pembentuk DNA dan RNA. Tubuh bisa membuatnya dari nol (de novo) atau mendaur ulang (salvage).</p>
+          <h2>Perbedaan Purin vs Pirimidin</h2>
+          <ul>
+            <li><strong>Purin:</strong> Bentuknya dua cincin (contoh: adenin, guanin). Hasil akhir katabolisme = <strong>asam urat</strong>.</li>
+            <li><strong>Pirimidin:</strong> Bentuknya satu cincin (contoh: sitosin, timin, urasil). Hasil akhir = cair dan mudah keluar (CO2, NH3, β-alanin).</li>
+          </ul>
+          <h2>Jalur Sintesis</h2>
+          <ul>
+            <li><strong>De novo (dari nol):</strong> Membuat purin/pirimidin dari zat sederhana (asam amino, CO2). Jalur purin dimulai dari PRPP → IMP → AMP/GMP. Jalur pirimidin dimulai dari karbamoil fosfat → aspartat → UMP → CTP/TTP.</li>
+            <li><strong>Salvage (daur ulang):</strong> Menggunakan basa bebas yang ada. Enzim: HGPRT dan APRT. Lebih hemat energi.</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>Penyakit Gout (Asam Urat Tinggi):</strong><br>
+            Kalau purin terlalu banyak dipecah atau ginjal tidak bisa buang asam urat, kristal urat menumpuk di sendi (terutama jempol kaki) → nyeri luar biasa, merah, bengkak. Hindari jeroan, seafood, dan alkohol.
+          </div>
+          <h2>Penyakit Lain</h2>
+          <ul>
+            <li><strong>Sindrom Lesch-Nyhan:</strong> Defisiensi enzim HGPRT. Bukan hanya gout, tapi juga gangguan perilaku (self-mutilation) dan retardasi mental.</li>
+            <li><strong>Defisiensi ADA:</strong> Enzim adenosine deaminase tidak ada → imunodefisiensi parah (SCID).</li>
+          </ul>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Biomedical Importance:</strong> Purine dan pyrimidine nucleotides berfungsi sebagai precursor nucleic acids, energy carriers (ATP/GTP), coenzymes (NAD/FAD), dan second messengers (cAMP/cGMP).</p>
+          <h2>Biosynthesis Pathways</h2>
+          <ul>
+            <li><strong>De novo purine synthesis:</strong> PRPP (phosphoribosyl pyrophosphate) + glutamine → 5-phosphoribosylamine → inosine monophosphate (IMP) → AMP (adenylosuccinate pathway) atau GMP (xanthylate pathway). Regulatory enzymes: PRPP synthetase, PRPP amidotransferase (inhibited by AMP/GMP).</li>
+            <li><strong>Salvage pathway:</strong> Hypoxanthine-guanine phosphoribosyltransferase (HGPRT) dan adenine phosphoribosyltransferase (APRT) mengkonversi free bases ke nucleotides. Energy-efficient; brain dan erythrocytes sangat dependent.</li>
+            <li><strong>De novo pyrimidine synthesis:</strong> CPS II (cytosolic, unlike CPS I mitochondrial urea cycle) → carbamoyl phosphate + aspartate → orotate → UMP → UDP/UTP → CTP (via CTP synthetase) atau dTMP (via thymidylate synthase dengan methylene-THF).</li>
+          </ul>
+          <h2>Regulasi</h2>
+          <ul>
+            <li>Purine: PRPP concentration adalah rate-limiting. PRPP synthetase inhibited by ADP/GDP. PRPP amidotransferase inhibited by AMP/GMP (feedback inhibition).</li>
+            <li>Pyrimidine: CPS II inhibited by UTP, activated by PRPP. Aspartate transcarbamoylase inhibited by CTP, activated by ATP (balance purine:pyrimidine).</li>
+          </ul>
+          <h2>Catabolism & Clinical Correlations</h2>
+          <ul>
+            <li><strong>Purine catabolism:</strong> AMP/GMP → hypoxanthine/xanthine → uric acid (via xanthine oxidase). Manusia lack uricase sehingga end product adalah uric acid (bukan allantoin seperti most mammals).</li>
+            <li><strong>Gout:</strong> Hyperuricemia → monosodium urate crystal deposition di joints (podagra pada first MTP), kidneys (nephrolithiasis). Triggers: high purine diet, alcohol, diuretics, tumor lysis syndrome.</li>
+            <li><strong>Lesch-Nyhan syndrome:</strong> X-linked recessive deficiency HGPRT. Hyperuricemia, gout, choreoathetosis, spasticity, cognitive disability, compulsive self-mutilation. Pathognomonic.</li>
+            <li><strong>SCID (ADA deficiency):</strong> Adenosine deaminase deficiency → accumulation dATP → ribonucleotide reductase inhibition → lymphocyte toxicity. T-B-SCID dengan skeletal abnormalities.</li>
+            <li><strong>Orotic aciduria:</strong> UMP synthase deficiency → orotic acid accumulation → megaloblastic anemia yang tidak responsive ke B12/folate. Diagnosis: crystalluria/orotic acid in urine.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Produk akhir katabolisme purin pada manusia adalah...", options: ["Allantoin", "Amonia", "Asam urat", "Urea"], correct: 2, expl: "Manusia tidak memiliki uricase sehingga end product purine catabolism adalah uric acid. Mamalia lain mengkonversi uric acid ke allantoin." },
+      { q: "Enzim yang defisien pada sindrom Lesch-Nyhan adalah...", options: ["APRT", "HGPRT", "PRPP synthetase", "Xanthine oxidase"], correct: 1, expl: "Lesch-Nyhan syndrome disebabkan oleh deficiency HGPRT (hypoxanthine-guanine phosphoribosyltransferase), mengakibatkan hyperuricemia dan neurobehavioral abnormalities." },
+      { q: "Jalur sintesis pirimidin yang dimulai dari karbamoil fosfat sintase II (sitosol) menghasilkan produk pertama berupa...", options: ["IMP", "UMP", "AMP", "GMP"], correct: 1, expl: "De novo pyrimidine synthesis dimulai dengan carbamoyl phosphate synthetase II (cytosolic) menghasilkan carbamoyl phosphate, yang kemudian via aspartate transcarbamoylase dan dihydroorotase menghasilkan orotate → UMP." },
+      { q: "Regulasi utama jalur de novo sintesis purin adalah melalui konsentrasi...", options: ["ATP", "PRPP", "Glukosa", "Asam amino"], correct: 1, expl: "Rate-limiting step de novo purine synthesis adalah PRPP amidotransferase yang regulated oleh availability of PRPP dan feedback inhibition oleh AMP/GMP." },
+      { q: "Penyakit defisiensi adenosine deaminase (ADA) mengakibatkan akumulasi dATP yang toksik terhadap...", options: ["Hepatosit", "Osteoblast", "Limfosit", "Neuron"], correct: 2, expl: "ADA deficiency causes T-B-SCID karena accumulation deoxyadenosine dan dATP yang inhibit ribonucleotide reductase dan DNA synthesis pada lymphocytes." }
+    ]
+  },
+  {
+    id: 9,
+    title: "Respon Imun Innate (Non-Spesifik)",
+    category: "Imunologi",
+    summary: "Pertahanan tubuh pertama: barrier, fagosit, NK cells, komplemen, sitokin, dan pengenalan pola patogen.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Imun Innate = Pertahanan Bawaan.</strong> Sudah ada sejak lahir, cepat, tapi tidak spesifik (menyerang semua musuh tanpa beda nama). Ini garis pertahanan pertama tubuh.</p>
+          <h2>3 Garis Pertahanan</h2>
+          <ul>
+            <li><strong>Barier fisik & kimia:</strong> Kulit, rambut hidung, silia, air mata (lisozim), asam lambung, lendir, flora normal.</li>
+            <li><strong>Sel-sel penyerang:</strong> Neutrofil (prajurit pertama), makrofag (penghancur besar), sel NK (pembunuh alami), eosinofil (lawan parasit).</li>
+            <li><strong>Molekul darah:</strong> Sistem komplemen (protein pembunuh), interferon (peringatan virus), CRP (alarm darurat).</li>
+          </ul>
+          <h2>Cara Tubuh "Mengenali" Musuh</h2>
+          <p>Tubuh punya "sensor" yang disebut <strong>PRR</strong> (Pattern Recognition Receptors). Sensor ini mengenali pola umum pada mikroba (PAMPs) atau sinyal kerusakan tubuh (DAMPs).</p>
+          <div class="highlight-box">
+            <strong>Analogi:</strong> PRR seperti pengenal wajah yang tidak perlu tahu nama, cukup lihat seragam musuh (PAMPs) langsung tembak!
+          </div>
+          <ul>
+            <li><strong>TLR (Toll-Like Receptors):</strong> Di permukaan sel, mengenali LPS bakteri, flagelin, RNA virus.</li>
+            <li><strong>NLR:</strong> Di dalam sel, mengenali bakteri intraseluler.</li>
+            <li><strong>RLR:</strong> Khusus deteksi virus.</li>
+          </ul>
+          <h2>Fagositosis (Memakan Musuh)</h2>
+          <ol>
+            <li><strong>Kemotaksis:</strong> Sel fagosit tertarik ke lokasi infeksi oleh sinyal kimia (bau "makanan").</li>
+            <li><strong>Adhesi & ingesti:</strong> Menempel dan menelan mikroba ke dalam kantong (fagosom).</li>
+            <li><strong>Digesti:</strong> Kantong bergabung dengan lisosom (berisi racun) → fagolisosom → mikroba mati.</li>
+            <li><strong>Ekskresi:</strong> Sisa mikroba dibuang.</li>
+          </ol>
+          <h2>Komplemen (Sistem Protein Pembunuh)</h2>
+          <ul>
+            <li><strong>Opsonisasi:</strong> Melapisi mikroba agar mudah dimakan fagosit.</li>
+            <li><strong>Lisis:</strong> Membentuk lubang di membran bakteri (MAC) → bakteri pecah.</li>
+            <li><strong>Inflamasi:</strong> C3a/C5a memanggil bantuan (anafilatoksin & kemotaksis).</li>
+          </ul>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definisi:</strong> Innate immunity adalah sistem pertahanan bawaan yang sudah ada sejak lahir, bersifat rapid (menit-jam), non-specific, dan tidak menghasilkan immunologic memory. Komponen: barriers, phagocytes, NK cells, complement, cytokines, acute phase proteins.</p>
+          <h2>Physical & Biochemical Barriers</h2>
+          <ul>
+            <li><strong>Mechanical:</strong> Skin (keratin, tight junctions), mucous membranes, cilia (mucociliary escalator), peristalsis, flushing (urine, tears).</li>
+            <li><strong>Chemical:</strong> pH (gastric acid pH 1-3, skin fatty acids, vaginal lactobacilli H2O2), lysozyme (hydrolyzes peptidoglycan), lactoferrin (iron chelation), defensins/cathelicidins (antimicrobial peptides), complement, collectins (surfactant proteins).</li>
+          </ul>
+          <h2>Pattern Recognition Receptors (PRRs)</h2>
+          <ul>
+            <li><strong>PAMPs (Pathogen-Associated Molecular Patterns):</strong> Conserved microbial structures: LPS (Gram-negative), lipoteichoic acid (Gram-positive), peptidoglycan, flagellin, dsRNA, unmethylated CpG DNA.</li>
+            <li><strong>DAMPs (Damage-Associated Molecular Patterns):</strong> Endogenous molecules released by damaged/stressed cells: HMGB1, ATP, uric acid, heat-shock proteins.</li>
+            <li><strong>PRR families:</strong> TLRs (membrane: TLR4-LPS, TLR3-dsRNA, TLR5-flagellin), NLRs (cytosolic: NOD1/NOD2-peptidoglycan; inflammasome NLRP3), CLRs (dectin-1-β-glucan), RLRs (RIG-I, MDA5-viral RNA).</li>
+          </ul>
+          <h2>Cellular Components</h2>
+          <ul>
+            <li><strong>Neutrophils (PMN):</strong> First responders (2-4 jam). Phagocytosis, degranulation (primary: MPO, defensins; secondary: lactoferrin; tertiary: gelatinase), NETosis (extracellular traps).</li>
+            <li><strong>Macrophages:</strong> Tissue-resident (Kupffer, alveolar, microglia) vs recruited monocytes. Phagocytosis, antigen presentation (bridge to adaptive immunity), cytokine production (IL-1, IL-6, TNF-α).</li>
+            <li><strong>Dendritic cells (DCs):</strong> Professional APCs. Capture antigen in periphery → migrate to lymph nodes → present to naive T cells. Bridge innate-adaptive.</li>
+            <li><strong>NK cells (CD3-CD56+):</strong> Large granular lymphocytes. Kill virus-infected and tumor cells via perforin/granzyme or FasL. Activated by IL-12, IFN-α/β; inhibited by MHC-I recognition (missing self hypothesis).</li>
+            <li><strong>Eosinophils:</strong> Major basic protein (MBP), eosinophil peroxidase (EPO) → defense against helminths. Also involved in allergic inflammation.</li>
+          </ul>
+          <h2>Complement System</h2>
+          <ul>
+            <li><strong>Classical pathway:</strong> Antigen-antibody complex → C1q activation.</li>
+            <li><strong>Lectin pathway:</strong> MBL binds mannose on microbes → MASP activation.</li>
+            <li><strong>Alternative pathway:</strong> Spontaneous C3 hydrolysis + properdin + microbial surfaces (LPS).</li>
+            <li><strong>Functions:</strong> Opsonization (C3b/C4b), chemotaxis (C3a/C5a), direct lysis (MAC: C5b-9), immune clearance (solubilization immune complexes).</li>
+          </ul>
+          <h2>Cytokines & Interferons</h2>
+          <ul>
+            <li><strong>Type I IFNs (IFN-α/β):</strong> Produced by infected cells → induce antiviral state in neighboring cells (inhibit protein synthesis, degrade viral RNA). Activate NK cells.</li>
+            <li><strong>IL-1, IL-6, TNF-α:</strong> Pro-inflammatory cytokines → fever (hypothalamic thermostat reset), acute phase response (CRP, serum amyloid A), leukocytosis.</li>
+            <li><strong>IL-12:</strong> Macrophage/DC product → drives NK cell IFN-γ production and Th1 differentiation.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Reseptor pada sel imun yang mengenali LPS bakteri Gram-negatif adalah...", options: ["TLR3", "TLR4", "TLR5", "TLR7"], correct: 1, expl: "TLR4 (dengan co-receptor MD-2) mengenali LPS (lipopolysaccharide) dari Gram-negative bacteria. TLR3 mengenali dsRNA, TLR5 flagellin, TLR7 ssRNA." },
+      { q: "Sel innate yang bertanggung jawab membunuh sel terinfeksi virus dan sel tumor tanpa sensitisasi sebelumnya adalah...", options: ["Neutrofil", "Makrofag", "Sel NK", "Eosinofil"], correct: 2, expl: "NK cells (Natural Killer) adalah lymphoid cells yang dapat directly lyse virus-infected dan tumor cells tanpa prior antigen exposure, via perforin/granzyme atau death receptor pathways." },
+      { q: "Protein komplemen yang berfungsi sebagai opsonin dan memfasilitasi fagositosis adalah...", options: ["C3a", "C5a", "C3b", "C4a"], correct: 2, expl: "C3b (dan iC3b) adalah opsonin utama yang mengikat microbial surfaces dan berinteraksi dengan CR1 pada phagocytes untuk enhanced phagocytosis." },
+      { q: "Molekul endogen yang dilepaskan oleh sel rusak dan dikenali oleh PRR untuk memicu inflamasi disebut...", options: ["PAMPs", "DAMPs", "Antigen", "Hapten"], correct: 1, expl: "DAMPs (Damage-Associated Molecular Patterns) adalah endogenous molecules dari necrotic/damaged cells (HMGB1, ATP, uric acid) yang mengaktivasi innate immunity via PRRs seperti TLRs dan inflammasomes." },
+      { q: "Interferon tipe I (IFN-α/β) yang diproduksi sel terinfeksi virus berfungsi utama untuk...", options: ["Aktivasi sel B", "Membunuh virus secara langsung", "Menginduksi keadaan antivirus pada sel tetangga", "Stimulasi produksi antibodi"], correct: 2, expl: "Type I interferons tidak directly kill viruses tetapi menginduksi antiviral state pada neighboring cells melalui inhibition protein synthesis dan activation RNases yang degrade viral RNA." }
+    ]
+  },
+  {
+    id: 10,
+    title: "Teknik Penulisan Resep",
+    category: "Farmakologi Klinik",
+    summary: "Komponen resep, bahasa latin, perhitungan dosis, dan formula magistralis/officinalis/spesialistic.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Resep</strong> adalah perintah tertulis dokter ke apoteker untuk menyiapkan dan menyerahkan obat kepada pasien. Resep yang benar = terapi yang aman.</p>
+          <h2>6 Komponen Resep (Harus Ada)</h2>
+          <ol>
+            <li><strong>Inscriptio:</strong> Nama, alamat, SIP dokter, tanggal.</li>
+            <li><strong>Invocatio:</strong> Tulisan R/ (Recipe = ambillah!) di awal.</li>
+            <li><strong>Prescriptio:</strong> Nama obat, bentuk, kekuatan, jumlah.</li>
+            <li><strong>Signatura:</strong> Cara pakai (berapa kali sehari, sebelum/sesudah makan).</li>
+            <li><strong>Subscriptio:</strong> Tanda tangan/paraf dokter.</li>
+            <li><strong>Pro:</strong> Nama, alamat, umur, berat badan pasien.</li>
+          </ol>
+          <h2>3 Formula Resep</h2>
+          <ul>
+            <li><strong>Magistralis:</strong> Racikan dokter sendiri (R/ + campuran obat).</li>
+            <li><strong>Officinalis:</strong> Resep standar dari Farmakope Indonesia.</li>
+            <li><strong>Spesialistic:</strong> Sama seperti magistralis tapi pakai obat paten (merek dagang).</li>
+          </ul>
+          <h2>Singkatan Latin Umum</h2>
+          <div class="two-col">
+            <div class="highlight-box">
+              <strong>Waktu:</strong><br>
+              dd = sehari<br>
+              dtd = berikan sebanyak itu<br>
+              bid = 2× sehari<br>
+              tid = 3× sehari<br>
+              qid = 4× sehari<br>
+              prn = bila perlu
+            </div>
+            <div class="highlight-box">
+              <strong>Cara/Takaran:</strong><br>
+              gtt = tetes<br>
+              c = sendok makan<br>
+              cth = sendok teh<br>
+              m.f. = campur dan buat<br>
+              No. = numerus (jumlah)<br>
+              S. = signa (tanda pakai)
+            </div>
+          </div>
+          <h2>Contoh Resep Sederhana</h2>
+          <div class="highlight-box info">
+            <strong>Resep Obat Demam:</strong><br>
+            R/ Paracetamol 500 mg No. X<br>
+            S. 3 dd tab I (p.r.n)<br><br>
+            Artinya: Buat 10 tablet parasetamol 500 mg. Tanda pakai: 3 kali sehari 1 tablet, bila perlu.
+          </div>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definisi (Permenkes 73/2016):</strong> Resep adalah permintaan tertulis dari dokter/dokter gigi kepada apoteker, dalam bentuk paper atau electronic, untuk menyediakan dan menyerahkan obat kepada pasien sesuai peraturan yang berlaku.</p>
+          <h2>Unsur-unsur Resep</h2>
+          <ul>
+            <li><strong>Inscriptio:</strong> Identitas dokter (nama, alamat praktik, SIP, tanggal penulisan). Untuk narkotika/psikotropika: berlaku hanya untuk 1 kota/provinsi sesuai SIP.</li>
+            <li><strong>Invocatio:</strong> Symbol R/ (Recipe = "ambillah") sebagai pembuka komunikasi medico-pharmaceutical.</li>
+            <li><strong>Prescriptio/Ordonatio:</strong> Nama generik/kimia obat, bentuk sediaan, kekuatan/dosis, jumlah (angka Romawi), dan vehicle/jumlah eksipien.</li>
+            <li><strong>Signatura:</strong> Instruksi penggunaan: dosis per administration, frekuensi, interval, route, duration, dan special instructions (ante cibum/post cibum, per rectal, etc).</li>
+            <li><strong>Subscriptio:</strong> Tanda tangan dan paraf dokter penulis sebagai legalitas. Tidak boleh menggunakan stamp untuk narkotika/psikotropika.</li>
+            <li><strong>Pro:</strong> Identitas pasien lengkap (nama, umur, jenis kelamin, berat badan, alamat) untuk verifikasi dan kalkulasi dosis.</li>
+          </ul>
+          <h2>Macam Formula</h2>
+          <ul>
+            <li><strong>Formula Magistralis:</strong> Resep individu yang disusun dokter sesuai kebutuhan pasien. Menggunakan nama generik. Contoh: R/ Acidi borici 1,5; Bismuth subnitrici 3,0; Zinci oxydi 3,0; Vaselini ad 30,0. m.f. ungt. Da in ungt.</li>
+            <li><strong>Formula Officinalis:</strong> Resep yang tercantum dalam Farmakope Indonesia atau standar resmi. Dapat ditulis singkat (nama officinal).</li>
+            <li><strong>Formula Spesialistic:</strong> Menggunakan obat bermerek dagang/paten. Contoh: R/ Amoxan 500 mg cap No. XV.</li>
+          </ul>
+          <h2>Singkatan Latin & Notasi</h2>
+          <ul>
+            <li><strong>Tempus:</strong> dd (diebus detur/da in die), bid (bis in die), tid (ter in die), qid (quater in die), q4h (quaque 4 hora), prn (pro re nata), stat (statim).</li>
+            <li><strong>Quantitas:</strong> No. (numero), gtt (guttae), gr (granum), m (minim), c (cochleare), cth (cochleare theae).</li>
+            <li><strong>Preparatio:</strong> m.f. (misce fac), dtd (da tales doses), iter (iteretur), cito, f.l.a. (fac lege artis).</li>
+            <li><strong>Locus:</strong> p.o. (per os), i.m. (intramuscular), i.v. (intravenous), p.r. (per rectum), aur. (auriculae), nar. (nares), ocul. (oculi).</li>
+          </ul>
+          <h2>Ketentuan Hukum</h2>
+          <ul>
+            <li>Narkotika: resep khusus (2 lembar), tanda tangan basah, tidak boleh ditulis dengan ballpoint merah, hanya untuk pasien yang bersangkutan.</li>
+            <li>Psikotropika: resep khusus, maksimal 5 macam, berlaku 7 hari.</li>
+            <li>OWA: dapat diserahkan tanpa resep namun harus oleh apoteker dengan konseling.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Singkatan 'dtd' pada resep bermakna...", options: ["Sehari sekali", "Berikan sebanyak dosis tersebut", "Setelah makan", "Bila perlu"], correct: 1, expl: "dtd = da tales doses (berikan sebanyak dosis tersebut). Digunakan pada resep racikan dimana setiap bungkus/dosis mengandung jumlah obat yang sama." },
+      { q: "Komponen resep yang berisi petunjuk penggunaan obat bagi pasien disebut...", options: ["Inscriptio", "Prescriptio", "Signatura", "Subscriptio"], correct: 2, expl: "Signatura (S.) adalah bagian resep yang memberikan instruksi penggunaan obat: dosis, frekuensi, route, dan waktu pemberian." },
+      { q: "Resep yang menggunakan obat dengan nama dagang/paten disebut formula...", options: ["Magistralis", "Officinalis", "Spesialistic", "Generik"], correct: 2, expl: "Formula spesialistic menggunakan obat paten/brand name. Magistralis menggunakan nama generik racikan. Officinalis mengacu pada Farmakope." },
+      { q: "Singkatan latin 'prn' berarti...", options: ["Segera", "Bila perlu", "Sehari", "Ulangi"], correct: 1, expl: "prn = pro re nata (as needed/bila perlu). Berbeda dengan stat (statim = segera) dan iter (ulangi)." },
+      { q: "Untuk obat narkotika, ketentuan penulisan resep yang wajib dipenuhi adalah...", options: ["Dapat ditulis dengan ballpoint merah", "Tanda tangan basah dokter", "Berlaku nasional", "Tidak perlu SIP"], correct: 1, expl: "Resep narkotika harus ditulis dengan tinta hitam/biru, ditandatangani basah oleh dokter (tidak boleh cap/stempel), dan berlaku hanya untuk 1 provinsi sesuai SIP." }
+    ]
+  },
+  {
+    id: 11,
+    title: "Clinical Diagnostic Mastery",
+    category: "Keterampilan Klinik",
+    summary: "Approach diagnosis klinis: anamnesis, pemeriksaan fisik, pemeriksaan penunjang, dan diagnostic reasoning.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Diagnosa yang tepat = 70% kesembuhan.</strong> Sebelum berobat, dokter harus jadi "detektif" untuk mencari tahu penyakit pasien.</p>
+          <h2>Langkah Diagnosis (Sederhana)</h2>
+          <ol>
+            <li><strong>Anamnesis (Tanya-tanya):</strong> Keluhan utama, riwayat penyakit sekarang, riwayat dahulu, riwayat keluarga, pola hidup. Jangan malas bertanya!</li>
+            <li><strong>Pemeriksaan Fisik:</strong> Inspeksi (lihat), palpasi (raba), perkusi (ketuk), auskultasi (dengar).</li>
+            <li><strong>Pemeriksaan Penunjang:</strong> Darah, urine, rontgen, EKG, USG — untuk memastikan dugaan.</li>
+            <li><strong>Diagnosis Banding:</strong> Buat daftar kemungkinan penyakit, lalu buang satu per satu.</li>
+          </ol>
+          <h2>Tanda-tanda Vital (Harus Dicek!)</h2>
+          <ul>
+            <li><strong>TD (Tekanan Darah):</strong> Normal &lt;120/80 mmHg.</li>
+            <li><strong>Nadi:</strong> Normal 60-100×/menit.</li>
+            <li><strong>Suhu:</strong> Normal 36-37°C.</li>
+            <li><strong>RR (Frekuensi Napas):</strong> Normal 12-20×/menit.</li>
+            <li><strong>SpO2:</strong> Normal ≥95%.</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>Tips Mahasiswa:</strong> Jangan terpaku pada 1 diagnosis. Mulai dari yang paling umum dan paling berbahaya (worst-case scenario). Kalau bingung, rujuk ke spesialis.
+          </div>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Clinical Diagnostic Approach:</strong> Proses kognitif dan prosedural untuk mengidentifikasi penyakit melalui pengumpulan data, interpretasi, dan formulasi diagnosis yang mendukung manajemen terapeutik.</p>
+          <h2>Anamnesis (History Taking)</h2>
+          <ul>
+            <li><strong>Chief complaint (CC):</strong> Keluhan utama dalam bahasa pasien (durasi, kualitas, severity, relieving/aggravating factors).</li>
+            <li><strong>History of present illness (HPI):</strong> Chronologic narrative dari onset sampai saat ini. OPQRST untuk nyeri (Onset, Provocation, Quality, Radiation, Severity, Time).</li>
+            <li><strong>Past medical history:</strong> Penyakit dahulu, operasi, transfusi, alergi (obat/makanan/lingkungan), imunisasi.</li>
+            <li><strong>Family history:</strong> Penyakit herediter (DM, hipertensi, kanker, jantung, TB), consanguinity.</li>
+            <li><strong>Personal & social history:</strong> Occupation, smoking (pack-years), alcohol, diet, exercise, sexual history, travel history.</li>
+          </ul>
+          <h2>Physical Examination</h2>
+          <ul>
+            <li><strong>General appearance:</strong> Nutrisi, kesadaran (GCS), distress, posture, gait, body habitus.</li>
+            <li><strong>Vital signs:</strong> Blood pressure (orthostatic jika perlu), pulse (rate, rhythm, character), temperature, respiratory rate, oxygen saturation.</li>
+            <li><strong>Systemic examination:</strong> Inspection, palpation, percussion, auscultation untuk setiap sistem (cardiovascular, respiratory, abdominal, neurologic, musculoskeletal, dermatologic).</li>
+          </ul>
+          <h2>Diagnostic Reasoning</h2>
+          <ul>
+            <li><strong>Hypothetico-deductive model:</strong> Formulasi initial hypothesis berdasarkan presenting complaint → pengumpulan data untuk confirm/refute → revision hingga final diagnosis.</li>
+            <li><strong>Differential diagnosis:</strong> Rule of 3: most common, most dangerous, dan don't miss diagnosis. VINDICATE mnemonic untuk differential komprehensif.</li>
+            <li><strong>Diagnostic tests:</strong> Pre-test probability, sensitivity, specificity, PPV, NPV, likelihood ratios. Bayes' theorem untuk update probability setelah test result.</li>
+          </ul>
+          <h2>Clinical Pearls</h2>
+          <ul>
+            <li>Pre-test probability menentukan value dari suatu pemeriksaan penunjang. Jangan lakukan test tanpa kemungkinan diagnosis yang jelas.</li>
+            <li>Always consider life-threatening conditions first: MI pada chest pain, sepsis pada fever with hypotension, intracranial hemorrhage pada thunderclap headache.</li>
+            <li>Documentasi yang baik = legal protection + continuity of care + quality improvement.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Komponen anamnesis yang mendeskripsikan riwayat penyakit pasien dari awal onset hingga saat ini adalah...", options: ["Chief complaint", "History of present illness", "Past medical history", "Review of systems"], correct: 1, expl: "History of present illness (HPI) adalah narasi kronologis detail dari onset gejala, progression, faktor memperberat/meringankan, dan treatment yang sudah diberikan." },
+      { q: "Teknik pemeriksaan fisik yang menggunakan telinga dengan stetoskop untuk mendengar suara jantung/paru adalah...", options: ["Inspeksi", "Palpasi", "Perkusi", "Auskultasi"], correct: 3, expl: "Auskultasi adalah pemeriksaan dengan mendengarkan suara tubuh menggunakan stetoskop (heart sounds, breath sounds, bowel sounds, bruits)." },
+      { q: "Mnemonik untuk evaluasi nyeri yang mencakup Onset, Provocation, Quality, Radiation, Severity, Time adalah...", options: ["SOAP", "OPQRST", "VINDICATE", "SAMPLE"], correct: 1, expl: "OPQRST adalah structured approach untuk pain assessment dalam history taking. SOAP untuk progress note, SAMPLE untuk pre-hospital assessment." },
+      { q: "Prinsip diagnostic reasoning yang paling utama dalam menangani pasien dengan keluhan akut adalah...", options: ["Mencari diagnosis yang paling umum", "Mencari diagnosis yang paling berbahaya terlebih dahulu", "Melakukan semua pemeriksaan penunjang", "Mengandalkan intuisi klinis semata"], correct: 1, expl: "Safety first: rule out life-threatening conditions (most dangerous/must-not-miss diagnoses) sebelum mempertimbangkan common benign conditions." },
+      { q: "Nilai SpO2 normal pada orang dewasa di kamar udara adalah...", options: ["≥ 88%", "≥ 90%", "≥ 95%", "100%"], correct: 2, expl: "Normal SpO2 pada sea level dan room air adalah ≥95%. Values 90-94% indicate mild hypoxemia, &lt;90% severe hypoxemia requiring immediate intervention." }
+    ]
+  },
+  {
+    id: 12,
+    title: "Respon Imun terhadap Bakteri, Virus & Parasit",
+    category: "Imunologi",
+    summary: "Imunitas humoral dan seluler terhadap patogen ekstraseluler dan intraseluler, mekanisme evasi, dan vaksinasi.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Tubuh punya 2 tentara utama:</strong> Humoral (antibodi dari sel B) untuk musuh di luar sel, dan Seluler (sel T) untuk musuh di dalam sel.</p>
+          <h2>Melawan Bakteri</h2>
+          <ul>
+            <li><strong>Bakteri ekstraseluler:</strong> Ada di luar sel tubuh (darah, jaringan). Dihancurkan dengan <strong>antibodi + komplemen + fagosit</strong>. Antibodi seperti "bendera merah" yang menandai bakteri agar fagosit mudah memakannya (opsonisasi).</li>
+            <li><strong>Bakteri intraseluler:</strong> Bersembunyi di dalam sel (misal: TB, lepra). Antibodi tidak bisa masuk. Dihancurkan oleh <strong>sel T CD8 (CTL)</strong> yang membunuh sel terinfeksi, dan <strong>sel T CD4</strong> yang mengaktifkan makrofag via IFN-γ.</li>
+          </ul>
+          <h2>Melawan Virus</h2>
+          <ul>
+            <li><strong>Tahap awal:</strong> Interferon (alarm antivirus) dan sel NK membatasi penyebaran.</li>
+            <li><strong>Tahap adaptif:</strong> Sel T CD8 membunuh sel terinfeksi virus. Antibodi (IgG, IgA) menetralkan virus di darah/mukosa.</li>
+            <li><strong>Vaksin:</strong> Vaksin hidup (MMR, polio Sabin) = kebal lama. Vaksin mati (influenza, polio Salk) = perlu booster.</li>
+          </ul>
+          <h2>Melawan Parasit (Cacing & Protozoa)</h2>
+          <ul>
+            <li><strong>Protozoa intraseluler:</strong> Sel T Th1 + makrofag + IFN-γ.</li>
+            <li><strong>Helmint (cacing):</strong> Respon <strong>Th2</strong> dominan: IgE, eosinofil, mast cells. Cacing besar tidak bisa difagosit, jadi tubuh "lumpuhkan" dengan IgE dan serangan eosinofil.</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>Evasi Imun:</strong> Beberapa mikroba pintar — mereka bisa menyamar, menghambat antigen presentation, atau bahkan menginfeksi sel imun sendiri (HIV menyerang CD4).
+          </div>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Host-Pathogen Interactions:</strong> Respons imun terhadap mikroba melibatkan innate dan adaptive immunity yang koordinat. Patogen ekstraselular vs intracellular memerlukan strategi imun yang berbeda.</p>
+          <h2>Immunity to Extracellular Bacteria</h2>
+          <ul>
+            <li><strong>Innate:</strong> Complement alternative/lectin pathway (LPS, peptidoglycan recognition) → opsonization (C3b) dan lysis (MAC). Neutrophil phagocytosis via Fc receptors dan complement receptors (CR1/CR3).</li>
+            <li><strong>Adaptive humoral:</strong> Antibodies (IgM primary response, IgG secondary response, IgA mucosal). Functions: neutralization of toxins, opsonization, complement activation (classical pathway via C1q binding Fc domain), ADCC.</li>
+            <li><strong>T helper response:</strong> CD4+ Th1 (IFN-γ, TNF-β) activates macrophages for intracellular killing. Th17 (IL-17) recruits neutrophils. Th2 (IL-4, IL-5) for humoral response against encapsulated bacteria.</li>
+          </ul>
+          <h2>Immunity to Intracellular Bacteria</h2>
+          <ul>
+            <li><strong>Macrophage activation:</strong> IFN-γ dari Th1 dan NK cells → classical activation (M1) → increased phagolysosomal enzymes, ROS, NO production.</li>
+            <li><strong>CD8+ CTL response:</strong> Intracellular bacteria yang escape phagolysosome (Listeria, Mycobacterium) → cytosolic antigens presented on MHC class I → CD8+ T cells kill infected macrophages via perforin/granzyme.</li>
+            <li><strong>CD40-CD40L interaction:</strong> T cell help via CD40 ligand → macrophage activation dan antimicrobial response.</li>
+          </ul>
+          <h2>Immunity to Viruses</h2>
+          <ul>
+            <li><strong>Innate defense:</strong> Type I IFNs (IFN-α/β) induce antiviral state in neighboring cells; NK cells kill infected cells lacking MHC-I (missing self).</li>
+            <li><strong>Adaptive cellular:</strong> CD8+ CTLs recognize viral peptides on MHC-I → kill infected cells. CD4+ Th1 produce IFN-γ and IL-2.</li>
+            <li><strong>Humoral immunity:</strong> Neutralizing antibodies (IgG, IgM, IgA) block viral attachment/entry. IgA dominant on mucosal surfaces (respiratory, GI).</li>
+            <li><strong>Vaccines:</strong> Live-attenuated (measles, mumps, rubella, varicella, yellow fever, BCG, Sabin polio) → cellular + humoral immunity, long-lasting. Killed/inactivated (influenza, rabies, hepatitis A, Salk polio, Japanese encephalitis) → humoral dominant, require adjuvants and boosters.</li>
+          </ul>
+          <h2>Immunity to Parasites</h2>
+          <ul>
+            <li><strong>Protozoa (intracellular):</strong> Th1 response (IFN-γ, IL-12) → macrophage activation. CTL response untuk Toxoplasma, Leishmania. Humoral (IgG) untuk complement-mediated lysis of extracellular forms.</li>
+            <li><strong>Helminths (extracellular multicellular):</strong> Th2-skewed response (IL-4, IL-5, IL-13) → IgE production → mast cell/eosinophil activation. Eosinophils release MBP, ECP, EDN yang toxic untuk helminth tegument. Alternative macrophage activation (M2) → tissue repair and fibrosis.</li>
+            <li><strong>Immune evasion:</strong> Antigenic variation (Trypanosoma, malaria), inhibition of complement, shedding of surface antigens, sequestration in immunoprivileged sites, modulation of host cytokine response.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Respon imun utama terhadap bakteri ekstraseluler yang bertanggung jawab atas opsonisasi dan aktivasi komplemen adalah...", options: ["Sel T CD8", "Antibodi (humoral)", "Sel NK", "Makrofag tanpa bantuan"], correct: 1, expl: "Humoral immunity (antibodies) adalah utama untuk extracellular bacteria: neutralization, opsonization via Fc receptors, dan classical complement activation." },
+      { q: "Sitokin yang paling utama mengaktifkan makrofag untuk membunuh bakteri intraseluler adalah...", options: ["IL-4", "IL-10", "IFN-γ", "IL-17"], correct: 2, expl: "IFN-γ (interferon gamma) adalah master activator of macrophages (classical M1 activation), essential untuk intracellular killing of pathogens seperti Mycobacterium tuberculosis." },
+      { q: "Vaksin polio jenis Sabin (oral) termasuk kategori vaksin...", options: ["Mati (inactivated)", "Hidup attenuated", "Subunit", "Toxoid"], correct: 1, expl: "Polio Sabin adalah live-attenuated oral polio vaccine (OPV) yang memberikan intestinal immunity (IgA) dan herd immunity via fecal-oral spread." },
+      { q: "Respon imun dominan terhadap infeksi helmint (cacing) ditandai dengan aktivasi jalur...", options: ["Th1", "Th17", "Th2", "Treg"], correct: 2, expl: "Helminth infections induce strong Th2 responses (IL-4, IL-5, IL-13) leading to IgE production, eosinophilia, dan mast cell activation untuk defense against multicellular parasites." },
+      { q: "Mekanisme evasi imun virus yang mengubah struktur antigeniknya untuk menghindari pengenalan antibodi disebut...", options: ["Antigenic drift/shift", "Opsonisasi", "Apoptosis", "Endositosis"], correct: 0, expl: "Antigenic drift (point mutations) dan antigenic shift (reassortment) adalah mekanisme influenza dan RNA viruses untuk escape dari antibody-mediated neutralization." }
+    ]
+  },
+  {
+    id: 13,
+    title: "Konsep Dasar Imunologi: Sel & Jaringan",
+    category: "Imunologi",
+    summary: "Klasifikasi sel imun spesifik dan non-spesifik, fungsi masing-masing, dan perbedaan respon imun innate vs adaptive.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Sistem Imun</strong> seperti negara dengan tentara dan polisi. Ada yang siaga 24 jam (innate), ada yang spesialis (adaptive).</p>
+          <h2>Sel Non-Spesifik (Innate) — Siaga 24 Jam</h2>
+          <ul>
+            <li><strong>Neutrofil:</strong> Prajurit pertama. Hidup pendek (7-10 jam), banyak jumlah, langsung serang bakteri.</li>
+            <li><strong>Makrofag:</strong> "Pemakan besar". Hidup lama, bisa memakan banyak musuh, dan menyajikan sisa musuh ke sel T (jadi perantara innate-adaptive).</li>
+            <li><strong>Sel NK (Natural Killer):</strong> Pembunuh alami. Tidak perlu perintah, langsung bunuh sel aneh (virus/kanker).</li>
+            <li><strong>Eosinofil:</strong> Lawan parasit (cacing). Pelepasan racun (MBP).</li>
+            <li><strong>Basofil & Mast:</strong> Pelepas histamin → alergi dan inflamasi.</li>
+          </ul>
+          <h2>Sel Spesifik (Adaptive) — Pasukan Elite</h2>
+          <ul>
+            <li><strong>Sel T (dari thymus):</strong>
+              <ul>
+                <li><strong>CD4 (T Helper):</strong> Komandan yang memerintahkan sel lain via sitokin.</li>
+                <li><strong>CD8 (T Cytotoxic):</strong> Pembunuh sel terinfeksi virus/kanker.</li>
+                <li><strong>Treg:</strong> Polisi yang mengontrol supaya imun tidak berlebihan.</li>
+              </ul>
+            </li>
+            <li><strong>Sel B (dari sumsum tulang):</strong> Pabrik antibodi. Jika aktif, berubah jadi sel plasma yang memproduksi imunoglobulin (Ig).</li>
+          </ul>
+          <h2>Perbedaan Innate vs Adaptive</h2>
+          <div class="two-col">
+            <div class="highlight-box">
+              <strong>Innate (Non-Spesifik)</strong><br>
+              • Cepat (menit-jam)<br>
+              • Tidak spesifik<br>
+              • Tidak ada memori<br>
+              • Sel: fagosit, NK, mast<br>
+              • Molekul: komplemen, interferon
+            </div>
+            <div class="highlight-box info">
+              <strong>Adaptive (Spesifik)</strong><br>
+              • Lambat (hari)<br>
+              • Spesifik untuk antigen<br>
+              • Ada memori (vaksin!)<br>
+              • Sel: limfosit T & B<br>
+              • Molekul: antibodi, sitokin
+            </div>
+          </div>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Immunology:</strong> Studi mekanisme biologis molekular, seluler, dan fungsional sistem imun. Imunitas adalah proteksi terhadap penyakit infeksi.</p>
+          <h2>Sistem Imun Non-Spesifik (Innate)</h2>
+          <ul>
+            <li><strong>Phagocytes:</strong>
+              <ul>
+                <li>Mononuclear: monocytes (blood) → differentiate into macrophages (tissues: Kupffer, alveolar, microglia). Professional phagocytes dan antigen-presenting cells (APCs).</li>
+                <li>Polymorphonuclear (granulocytes): neutrophils (segmented nucleus, primary/secondary/tertiary granules containing MPO, lactoferrin, gelatinase; lifespan 6-10 hours), eosinophils (bilobed, MBP/EPO/EDN for helminth defense), basophils (histamine, heparin, mediator release).</li>
+              </ul>
+            </li>
+            <li><strong>Null cells (LGL):</strong> NK cells (CD3-CD56+CD16+) — kill targets lacking MHC-I (missing self) via perforin/granzyme or Fas-FasL. K cells mediate ADCC.</li>
+            <li><strong>Mediator cells:</strong> Mast cells (tissue-resident, FcεRI-bound IgE, degranulation → histamine, leukotrienes, prostaglandins), basophils (circulating counterparts), platelets (inflammation, clotting, antimicrobial peptides).</li>
+            <li><strong>Humoral innate:</strong> Complement (alternative/lectin/classical), interferons (type I antiviral), CRP (acute phase, opsonization), antimicrobial peptides (defensins, cathelicidins).</li>
+          </ul>
+          <h2>Sistem Imun Spesifik (Adaptive)</h2>
+          <ul>
+            <li><strong>T lymphocytes (thymus-derived):</strong>
+              <ul>
+                <li>CD4+ T helper cells: Th1 (IFN-γ, IL-2, TNF-β → macrophage activation, CTL support), Th2 (IL-4, IL-5, IL-13 → humoral immunity, eosinophil activation), Th17 (IL-17 → neutrophil recruitment), Tfh (follicular helper → B cell help in germinal centers), Treg (FoxP3+ → immune tolerance, suppression).</li>
+                <li>CD8+ Cytotoxic T cells (CTLs): Recognize MHC-I-peptide complexes → kill infected/tumor cells via perforin/granzyme B.</li>
+                <li>Memory T cells: Long-lived, rapid response upon re-exposure (central memory vs effector memory).</li>
+              </ul>
+            </li>
+            <li><strong>B lymphocytes (bone marrow-derived):</strong>
+              <ul>
+                <li>Surface IgM/IgD (naive) → antigen binding + T cell help (CD40L + cytokines) → proliferation, somatic hypermutation, class-switch recombination → plasma cells (antibody factories) dan memory B cells.</li>
+                <li>Antibody isotypes: IgM (primary response, pentameric), IgG (secondary response, opsonization, neutralization, complement), IgA (mucosal), IgE (allergy, helminth), IgD (B cell receptor).</li>
+              </ul>
+            </li>
+          </ul>
+          <h2>Lymphoid Organs</h2>
+          <ul>
+            <li><strong>Primary (central):</strong> Bone marrow (B cell development, hematopoiesis), Thymus (T cell education: positive selection MHC restriction, negative selection self-tolerance via AIRE).</li>
+            <li><strong>Secondary (peripheral):</strong> Lymph nodes (cortex: B follicles; paracortex: T zones; medulla: plasma cells), Spleen (white pulp: periarteriolar lymphoid sheath/T zone, red pulp: filtration), MALT (Peyer's patches, tonsils, appendix — mucosal defense).</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Sel imun non-spesifik yang memiliki granula major basic protein (MBP) dan berperan utama melawan infeksi helmint adalah...", options: ["Neutrofil", "Basofil", "Eosinofil", "Monosit"], correct: 2, expl: "Eosinophils mengandung MBP, EPO, dan EDN yang toxic terhadap helminth tegument. Mereka adalah komponen utama anti-helminth immunity bersama IgE dan mast cells." },
+      { q: "Sel T yang berfungsi sebagai komando untuk mengaktifasi makrofag dan mendukung respon seluler terhadap patogen intraseluler adalah...", options: ["Th2", "Treg", "Th1", "Tfh"], correct: 2, expl: "Th1 cells produce IFN-γ dan TNF-β yang activate macrophages untuk intracellular killing dan support CD8+ CTL responses." },
+      { q: "Organ limfoid primer tempat sel T mengalami maturasi dan seleksi adalah...", options: ["Sumsum tulang", "Timus", "Limpa", "Kelenjar getah bening"], correct: 1, expl: "Thymus adalah primary lymphoid organ untuk T cell maturation, positive selection (MHC restriction), dan negative selection (self-tolerance)." },
+      { q: "Imunoglobulin yang dominan pada respons sekunder dan mampu melintasi plasenta adalah...", options: ["IgM", "IgA", "IgE", "IgG"], correct: 3, expl: "IgG adalah main antibody of secondary immune response, opsonizing, neutralizing, dan complement-activating. Satu-satunya isotype yang actively transported across placenta (FcRn-mediated)." },
+      { q: "Mekanisme pembunuhan target oleh sel NK melalui pelepasan perforin dan granzyme disebut...", options: ["Apoptosis intrinsik", "Death receptor pathway", "Granule exocytosis", "Phagocytosis"], correct: 2, expl: "NK cells kill via granule exocytosis: perforin forms pores pada target membrane, granzyme enters dan activates caspases leading to apoptosis." }
+    ]
+  },
+  {
+    id: 14,
+    title: "Penilaian Status Gizi (Antropometri)",
+    category: "Gizi Kesehatan",
+    summary: "Pengukuran tubuh untuk menilai gizi: BB, TB, LILA, lingkar kepala, TLBK, dan interpretasi hasil.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Status gizi</strong> adalah kondisi tubuh karena makanan yang dimakan. Cara termudah menilainya adalah mengukur tubuh (antropometri).</p>
+          <h2>Pengukuran Dasar</h2>
+          <ul>
+            <li><strong>Berat Badan (BB):</strong> Gunakan timbangan digital. Pastikan nol. Berdiri tegak, tidak bergerak. Catat dalam kg.</li>
+            <li><strong>Tinggi Badan (TB):</strong> Gunakan mikrotois/stadiometer. Telanjang kaki, tumit-punggung-kepala menempel dinding, pandangan lurus. Catat dalam cm.</li>
+            <li><strong>LILA (Lingkar Lengan Atas):</strong> Ukur di lengan kiri (tidak dominan) titik tengah antara siku dan bahu. Menggambarkan otot dan lemak. &lt;23.5 cm pada WUS = risiko KEK (kurang energi kronis).</li>
+            <li><strong>Lingkar Kepala:</strong> Untuk bayi-anak &lt;3 tahun. Ukur bidang terluas. Mencerminkan pertumbuhan otak. &lt;-2SD = mikrosefali (otak tidak berkembang).</li>
+            <li><strong>Lingkar Perut:</strong> Ukur di titik tengah tulang rusuk bawah dan tulang panggul atas. Indikasi lemak visceral dan risiko metabolik.</li>
+            <li><strong>TLBK (Tebal Lemak Bawah Kulit):</strong> Jepit kulit di beberapa tempat (triceps, biceps, subskapular, suprailiak) dengan kaliper. Menilai cadangan lemak tubuh.</li>
+          </ul>
+          <h2>Indeks yang Digunakan</h2>
+          <ul>
+            <li><strong>IMT (BMI):</strong> BB(kg) / TB(m)². Normal 18.5-24.9.</li>
+            <li><strong>RLPP (Rasio Lingkar Pinggang-Panggul):</strong> Lingkar pinggang / lingkar panggul. Pria &gt;1.0, wanita &gt;0.85 = risiko sindrom metabolik.</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>Tips Praktis:</strong> Selalu ukur 3 kali dan ambil rata-rata. Pastikan alat dalam kondisi baik. Untuk bayi, ukur saat tenang/tidur.
+          </div>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definisi:</strong> Penilaian status gizi adalah evaluasi kondisi gizi individu berdasarkan asupan, antropometri, biokimia, klinis, dan dietary history. Antropometri adalah pengukuran dimensi tubuh dan komposisi untuk menilai growth, development, dan nutritional status.</p>
+          <h2>Prosedur Pengukuran Antropometri</h2>
+          <ul>
+            <li><strong>Berat Badan:</strong> Timbangan digital calibrated. Pasien berdiri tegak di tengah platform, pandangan ke depan, tidak bergerak. Recording ke 0.1 kg.</li>
+            <li><strong>Tinggi Badan:</strong> Stadiometer/microtoise. Frankfurt plane (tragus to inferior orbital margin horizontal). Heels together, buttocks-shoulders-head touching wall. Inspirasi normal. Recording ke 0.1 cm. Untuk anak &lt;2 tahun: supine length board.</li>
+            <li><strong>LILA (Mid-Upper Arm Circumference):</strong> Ukur pada lengan non-dominan (kiri), titik tengah antara acromion dan olecranon. Tape tidak terlalu ketat/tegang. Cut-off WUS: &lt;23.5 cm = risiko KEK (kurang energi kronis) dan prediktor BBLR.</li>
+            <li><strong>Lingkar Kepala:</strong> Non-stretchable tape pada bidang terluas (glabella ke opisthocranion). Bayi baru lahir: laki-laki 36 cm, perempuan 35 cm. Pertumbuhan cepat 0-3 bulan (±2 cm/bulan). Microcephaly: &lt;-2SD atau &lt;3rd percentile.</li>
+            <li><strong>Lingkar Perut (Waist Circumference):</strong> Ukur pada level midpoint antara lower costal margin dan iliac crest (WHO) atau at level of umbilicus (NIH). Indikator visceral adiposity dan metabolic syndrome risk.</li>
+            <li><strong>Skinfold Thickness (TLBK):</strong> Harpenden caliper pada site standar (triceps, biceps, subscapular, suprailiac). Pinch skinfold 1 cm above measurement site, perpendicular to skin. Reading after 2-3 seconds. 3 measurements, difference &lt;1 mm. Durnin-Womersley formula untuk body fat percentage.</li>
+          </ul>
+          <h2>Interpretasi Klinis</h2>
+          <ul>
+            <li><strong>BMI:</strong> &lt;18.5 underweight, 18.5-24.9 normal, 25-29.9 overweight, ≥30 obese (WHO). Asian cutoff lebih rendah (≥23 overweight, ≥25 obese).</li>
+            <li><strong>Waist-to-Hip Ratio (WHR):</strong> Pria &gt;1.0, wanita &gt;0.85 = increased risk metabolic syndrome, diabetes tipe 2, CVD.</li>
+            <li><strong>Microcephaly:</strong> HC &lt;-2SD atau &lt;3rd percentile untuk gestational age/sex. Etiologi: genetic (primary), intrauterine infection (TORCH), teratogen (alcohol, radiation), hypoxic-ischemic injury (secondary).</li>
+            <li><strong>Knee height:</strong> Untuk estimasi stature pada lansia/kyphosis/deformitas. Knee height caliper, 90° knee flexion. Formula: stature (cm) = 64.19 - (0.04 × age) + (2.02 × knee height) untuk laki-laki; 84.88 - (0.24 × age) + (1.83 × knee height) untuk perempuan.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Ambang batas Lingkar Lengan Atas (LILA) pada Wanita Usia Subur (WUS) yang menunjukkan risiko Kurang Energi Kronis (KEK) adalah...", options: ["&lt;21 cm", "&lt;23.5 cm", "&lt;25 cm", "&lt;28 cm"], correct: 1, expl: "Cut-off LILA untuk WUS adalah &lt;23.5 cm. Nilai ini digunakan sebagai proxy untuk nutritional status dan prediktor BBLR (Berat Bayi Lahir Rendah)." },
+      { q: "Pengukuran antropometri yang mencerminkan volume intrakranial dan pertumbuhan otak pada bayi adalah...", options: ["Lingkar perut", "Lingkar lengan atas", "Lingkar kepala", "Tinggi lutut"], correct: 2, expl: "Head circumference (lingkar kepala) mencerminkan brain growth dan intracranial volume. Diukur pada bidang terluas dari glabella ke opisthocranion." },
+      { q: "Indeks yang digunakan untuk menilai risiko sindrom metabolik berdasarkan distribusi lemak visceral adalah...", options: ["BMI", "RLPP / WHR", "BSA", "LILA"], correct: 1, expl: "Waist-to-hip ratio (RLPP) adalah indikator visceral adiposity dan associated metabolic risk. WHR &gt;1.0 (pria) atau &gt;0.85 (wanita) menunjukkan increased risk." },
+      { q: "Pada lansia dengan kyphosis yang tidak dapat berdiri tegak, pengukuran untuk estimasi tinggi badan menggunakan...", options: ["Tinggi lutut (knee height)", "Panjang telapak tangan", "Tinggi duduk", "Panjang kaki"], correct: 0, expl: "Knee height measurement dengan caliper digunakan untuk estimasi stature pada elderly dengan spinal deformity/contracture menggunakan regression equations (Chumlea formula)." },
+      { q: "Kondisi lingkar kepala bayi yang lebih kecil dari -2SD dari rata-rata normal disebut...", options: ["Hidrosefalus", "Mikrosefali", "Makrosefali", "Kraniosinostosis"], correct: 1, expl: "Microcephaly didefinisikan sebagai head circumference &lt;-2SD atau &lt;3rd percentile untuk age and sex, mengindikasikan reduced brain growth." }
+    ]
+  },
+  {
+    id: 15,
+    title: "Wound Healing (Penyembuhan Luka)",
+    category: "Patologi Anatomi",
+    summary: "Fase hemostasis, inflamasi, proliferasi, remodeling, dan faktor yang memengaruhi penyembuhan luka.",
+    content: `
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang(this,'simple')">Bahasa Sederhana</button>
+        <button class="lang-btn" onclick="toggleLang(this,'medical')">Bahasa Kedokteran</button>
+      </div>
+      <div class="content-body">
+        <div class="lang-section" data-lang="simple">
+          <p><strong>Penyembuhan luka</strong> adalah proses tubuh memperbaiki kerusakan jaringan. Ada 4 fase utama yang saling tumpang tindih.</p>
+          <h2>4 Fase Penyembuhan Luka</h2>
+          <ol>
+            <li><strong>Hemostasis (Menit-Jam):</strong> Pembuluh darah menyempit, platelet menempel dan membentuk gumpalan (beku darah). Platelet melepaskan "sinyal pertumbuhan" (PDGF, TGF-β) untuk memanggil bantuan.</li>
+            <li><strong>Inflamasi (Hari 1-3):</strong> Neutrofil datang bersihkan kuman dan puing. Lalu makrofag mengambil alih, melepaskan faktor pertumbuhan (VEGF, FGF).</li>
+            <li><strong>Proliferasi (Hari 3-21):</strong>
+              <ul>
+                <li><strong>Angiogenesis:</strong> Pembuluh darah baru tumbuh untuk suplai oksigen.</li>
+                <li><strong>Fibroplasia:</strong> Fibroblast membuat collagen (jaringan pengisi).</li>
+                <li><strong>Re-epitelialisasi:</strong> Sel kulit baru bergerak menutupi luka.</li>
+                <li><strong>Kontraksi:</strong> Myofibroblast menarik tepi luka agar mengecil.</li>
+              </ul>
+            </li>
+            <li><strong>Remodeling (Minggu-Bulan):</strong> Collagen tipe III (mentah) diganti collagen tipe I (kuat). Kekuatan luka mencapai maksimal ~80% dari kulit normal.</li>
+          </ol>
+          <h2>Cara Sembuh Berdasarkan Jenis Luka</h2>
+          <ul>
+            <li><strong>Primary intention:</strong> Luka rapi (bedah), tepi dijahit, sembuh cepat, parut tipis.</li>
+            <li><strong>Secondary intention:</strong> Luka besar/terbuka (luka bakar, bisul), harus "isi" dari bawah dengan granulation tissue, parut lebar.</li>
+            <li><strong>Tertiary intention:</strong> Luka dibiarkan terbuka dulu, baru dijahit setelah bersih (delayed primary closure).</li>
+          </ul>
+          <h2>Komplikasi</h2>
+          <ul>
+            <li><strong>Hypertrophic scar:</strong> Parut tebal tapi terbatas di area luka, bisa regresi.</li>
+            <li><strong>Keloid:</strong> Parut tumbuh melewati batas luka asli, tidak regresi, sering pada kulit gelap/genetic.</li>
+            <li><strong>Dehiscence:</strong> Luka terbuka karena tekanan/infeksi.</li>
+            <li><strong>Chronic wound:</strong> Luka tidak sembuh &gt;3 bulan (ulkus diabetik, ulkus vena).</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>Faktor yang Memperlambat Sembuh:</strong> Diabetes, malnutrisi (kurang protein/vitamin C), steroid jangka panjang, merokok, infeksi, kurang perfusi darah, usia tua.
+          </div>
+        </div>
+        <div class="lang-section hidden" data-lang="medical">
+          <p><strong>Definition:</strong> Wound healing adalah respons biologis kompleks terhadap injury yang bertujuan merestorasi integrity dan function jaringan melalui cellular signaling, ECM deposition, dan remodeling.</p>
+          <h2>Phases of Wound Healing</h2>
+          <ul>
+            <li><strong>Hemostasis (0-1 hour):</strong> Vasoconstriction (norepinephrine, thromboxane A2), platelet aggregation (GPIIb/IIIa, fibrinogen bridge), coagulation cascade (intrinsic/extrinsic/common pathway) → fibrin clot. Platelet degranulation releases PDGF, TGF-β, VEGF, EGF → chemotactic signals for inflammatory cells.</li>
+            <li><strong>Inflammation (Days 1-3):</strong> Neutrophils (first 24-48 hours) → phagocytosis of bacteria/debris, release of proteases (elastase, collagenase). Macrophages (day 2 onwards) transition from M1 (pro-inflammatory, phagocytic) to M2 (pro-repair, growth factor production: VEGF, FGF-2, TGF-β1, IGF-1). Lymphocytes (late inflammation) modulate macrophage phenotype.</li>
+            <li><strong>Proliferation (Days 3-21):</strong>
+              <ul>
+                <li>Angiogenesis: Sprouting dari pre-existing vessels (VEGF, FGF-2, angiopoietin). Endothelial migration, proliferation, lumen formation, maturation (pericyte recruitment).</li>
+                <li>Fibroplasia: Fibroblast migration from wound edges → differentiation into myofibroblasts (α-SMA expression) → collagen synthesis (type III initially, then type I). ECM components: fibronectin, hyaluronic acid, proteoglycans.</li>
+                <li>Re-epithelialization: Keratinocyte migration (via dissolution desmosomes/hemidesmosomes, actin reorganization), proliferation from basal layer and adnexal structures (hair follicles, sweat glands), differentiation → stratified squamous epithelium restoration.</li>
+                <li>Wound contraction: Myofibroblast-mediated via actin-myosin interactions, reducing wound size by 40-80%.</li>
+              </ul>
+            </li>
+            <li><strong>Remodeling (Weeks to months):</strong> Collagen III → collagen I via cross-linking (lysyl oxidase). Increased tensile strength (max ~80% of unwounded skin by 1 year). Apoptosis of myofibroblasts and endothelial cells → scar maturation (avascular, pale, flat).</li>
+          </ul>
+          <h2>Types of Healing</h2>
+          <ul>
+            <li><strong>Primary intention:</strong> Surgical incision with approximated edges. Minimal granulation tissue, neat scar, rapid healing (5-7 days for epithelialization).</li>
+            <li><strong>Secondary intention:</strong> Extensive tissue loss, ulceration, abscess. Wound fills from bottom with granulation tissue, significant wound contraction, larger scar.</li>
+            <li><strong>Tertiary intention (Delayed primary closure):</strong> Wound left open initially for drainage/debridement, then surgically closed when clean (traumatic wounds, contaminated surgical fields).</li>
+          </ul>
+          <h2>Complications & Abnormal Healing</h2>
+          <ul>
+            <li><strong>Hypertrophic scar:</strong> Excess collagen deposition confined to original wound boundaries. Often follows burn injuries. May regress over time. High TGF-β1, mechanical tension.</li>
+            <li><strong>Keloid:</strong> Extends beyond original wound margins into surrounding normal skin. Genetic predisposition (melanocortin-1 receptor polymorphisms, TGF-β signaling dysregulation). Does not regress. Treatment: intralesional corticosteroids, silicone sheets, radiation, excision + adjunctive therapy.</li>
+            <li><strong>Chronic wounds:</strong> Failure to progress through normal healing phases within 3 months. Etiology: pressure (decubitus), venous stasis, arterial insufficiency, diabetic neuropathy (neuro-ischemic). Pathophysiology: persistent inflammation, biofilm, senescent cells, growth factor deficiency, protease imbalance (elevated MMPs).</li>
+            <li><strong>Dehiscence:</strong> Wound separation due to increased abdominal pressure, infection, poor suturing technique, malnutrition, immunosuppression.</li>
+          </ul>
+          <h2>Systemic & Local Factors Affecting Healing</h2>
+          <ul>
+            <li><strong>Systemic:</strong> Diabetes (microvascular disease, neuropathy, impaired leukocyte function), malnutrition (protein, vitamin C for collagen synthesis, zinc for epithelialization), obesity, smoking (nicotine vasoconstriction, reduced oxygen delivery), corticosteroids (inhibit TGF-β, fibroblast proliferation, collagen synthesis), aging (reduced growth factor response, cellular senescence).</li>
+            <li><strong>Local:</strong> Infection (bacterial load &gt;10^5/g tissue), foreign bodies, necrotic tissue, hypoxia/ischemia, excessive mechanical stress, radiation damage.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    quiz: [
+      { q: "Fase penyembuhan luka dimana fibroblast memproduksi collagen tipe III dan terjadi angiogenesis adalah...", options: ["Hemostasis", "Inflamasi", "Proliferasi", "Remodeling"], correct: 2, expl: "Proliferation phase (day 3-21) melibatkan angiogenesis, fibroplasia (collagen type III deposition), re-epithelialization, dan wound contraction." },
+      { q: "Sel yang bertanggung jawab atas kontraksi luka melalui ekspresi aktin-myosin adalah...", options: ["Fibroblast", "Makrofag", "Myofibroblast", "Neutrofil"], correct: 2, expl: "Myofibroblasts express α-smooth muscle actin (α-SMA) dan memiliki contractile properties yang menyebabkan wound contraction, reducing wound size by 40-80%." },
+      { q: "Parut yang tumbuh melewati batas luka asli dan tidak mengalami regresi spontan disebut...", options: ["Hypertrophic scar", "Keloid", "Contracture", "Granulation tissue"], correct: 1, expl: "Keloid adalah abnormal proliferation scar tissue yang extends beyond original wound margins into normal skin, tidak regresi, dan memiliki genetic predisposition. Hypertrophic scar tetap confined to wound boundaries." },
+      { q: "Faktor sistemik yang paling signifikan menghambat penyembuhan luka melalui vasokontriksi dan reduksi oksigenasi jaringan adalah...", options: ["Diabetes mellitus", "Merokok", "Kortikosteroid jangka panjang", "Malnutrisi"], correct: 1, expl: "Smoking causes nicotine-induced vasoconstriction, reduced tissue oxygenation, increased platelet aggregation, dan impaired fibroblast function → significant delay in wound healing." },
+      { q: "Kekuatan tensile maksimal luka yang telah matang mencapai sekitar...", options: ["50%", "60%", "80%", "100%"], correct: 2, expl: "Matured wound healing achieves maximum tensile strength of approximately 70-80% of unwounded skin karena collagen organization dan cross-linking tidak pernah fully restore architecture normal." }
+    ]
+  }
+];
+
+/* ===== GLOSSARY DATA ===== */
+const glossary = [
+  { term: "Limfadenopati", simple: "Pembesaran kelenjar getah bening", medical: "Enlargement of lymph nodes due to reactive, inflammatory, or neoplastic processes." },
+  { term: "Follicular Hyperplasia", simple: "KGB membesar karena B-cell aktif di germinal center", medical: "Reactive pattern with germinal center proliferation, tingible-body macrophages, starry-sky appearance." },
+  { term: "Granuloma", simple: "Gumpalan sel makrofag aktif yang membentuk benteng melawan kuman", medical: "Aggregates of activated macrophages (epithelioid cells) often with giant cells, forming in response to persistent intracellular pathogens or foreign material." },
+  { term: "Metabolisme Lintas Pertama", simple: "Obat dihancurkan hati sebelum sampai ke tubuh", medical: "First-pass metabolism: presystemic hepatic metabolism of orally administered drugs before reaching systemic circulation." },
+  { term: "Bioavailabilitas", simple: "Seberapa banyak obat yang masuk ke darah setelah diberikan", medical: "Fraction of administered dose that reaches systemic circulation unchanged (F = AUCoral/AUCiv)." },
+  { term: "Waktu Paruh (T1/2)", simple: "Waktu obat di tubuh berkurang setengahnya", medical: "Time required for plasma concentration to decrease by 50%; determines dosing interval and time to steady state (4-5 × T1/2)." },
+  { term: "Opsonisasi", simple: "Melapisi mikroba agar mudah dimakan sel imun", medical: "Coating of pathogen with antibody (IgG) or complement (C3b) to enhance phagocytosis via Fc/CR receptors." },
+  { term: "Anafilatoksin", simple: "Zat yang memicu alergi dan pembengkakan", medical: "Complement fragments C3a, C4a, C5a that trigger mast cell degranulation, vasodilation, and increased vascular permeability." },
+  { term: "PAMPs", simple: "Pola umum pada mikroba yang dikenali tubuh", medical: "Pathogen-Associated Molecular Patterns: conserved microbial structures recognized by PRRs (LPS, peptidoglycan, flagellin, dsRNA)." },
+  { term: "DAMPs", simple: "Sinyal bahaya dari sel tubuh yang rusak", medical: "Damage-Associated Molecular Patterns: endogenous molecules released by stressed/necrotic cells that activate innate immunity." },
+  { term: "PRR", simple: "Sensor tubuh untuk mendeteksi musuh", medical: "Pattern Recognition Receptors: germline-encoded receptors (TLR, NLR, CLR, RLR) that detect PAMPs and DAMPs." },
+  { term: "Neoplasia", simple: "Pertumbuhan sel abnormal", medical: "New, abnormal growth of cells that is autonomous, excessive, and uncoordinated with normal tissue." },
+  { term: "Metastasis", simple: "Kanker menyebar ke tempat lain", medical: "Spread of tumor cells to physically discontinuous sites via lymphatic, hematogenous, or seeding routes." },
+  { term: "Anaplasia", simple: "Sel kanker yang sangat tidak normal", medical: "Loss of differentiation in neoplastic cells; hallmark of malignancy with pleomorphism, high N:C ratio, abnormal mitoses." },
+  { term: "ADME", simple: "Perjalanan obat di tubuh: masuk, sebar, ubah, buang", medical: "Absorption, Distribution, Metabolism, Excretion: pharmacokinetic processes determining drug concentration over time." },
+  { term: "CYP450", simple: "Enzim hati yang mengubah obat", medical: "Cytochrome P450 superfamily of hepatic enzymes responsible for phase I oxidative metabolism of xenobiotics." },
+  { term: "Steady State", simple: "Kadar obat stabil di tubuh", medical: "Equilibrium where rate of drug administration equals rate of elimination; achieved after 4-5 half-lives of regular dosing." },
+  { term: "Inflamasi", simple: "Peradangan: tubuh melawan musuh atau perbaiki luka", medical: "Vascular and cellular response to injury/infection involving vasodilation, permeability, leukocyte recruitment, and mediator release." },
+  { term: "Fagositosis", simple: "Sel imun memakan dan menghancurkan musuh", medical: "Process of engulfment and digestion of particles by phagocytes (neutrophils, macrophages) via phagosome-lysosome fusion." },
+  { term: "Komplemen", simple: "Protein darah yang membantu bunuh kuman", medical: "System of plasma proteins activated via classical, lectin, or alternative pathways to opsonize, lyse, or recruit inflammatory cells." },
+  { term: "Interferon", simple: "Peringatan antivirus dari sel terinfeksi", medical: "Cytokines (type I IFN-α/β, type II IFN-γ) that induce antiviral state, activate NK cells, and modulate adaptive immunity." },
+  { term: "Antibodi", simple: "Senjata peluru yang dibuat sel B untuk targetkan musuh", medical: "Immunoglobulins produced by plasma cells that specifically bind antigens to neutralize, opsonize, or activate complement." },
+  { term: "Sel T CD4", simple: "Komando imun yang mengatur pasukan lain", medical: "T helper lymphocytes that recognize MHC class II peptides and coordinate immune response via cytokine secretion." },
+  { term: "Sel T CD8", simple: "Pembunuh sel terinfeksi virus/kanker", medical: "Cytotoxic T lymphocytes (CTLs) that recognize MHC class I peptides and kill infected/tumor cells via perforin/granzyme." },
+  { term: "NK Cell", simple: "Pembunuh alami tanpa perlu perintah", medical: "Natural Killer cells: innate lymphoid cells that kill MHC-I-negative targets via missing self recognition." },
+  { term: "Vaksin", simple: "Latihan untuk imun tubuh agar siap lawan penyakit", medical: "Biological preparation providing active acquired immunity by stimulating adaptive immune memory against specific pathogens." },
+  { term: "Nosokomial", simple: "Infeksi tertular di rumah sakit", medical: "Healthcare-associated infection (HAI) acquired ≥48 hours after hospital admission, not present at admission." },
+  { term: "Sterilisasi", simple: "Membasmi semua kuman termasuk spora", medical: "Process that eliminates all forms of microbial life including resistant bacterial endospores (autoclaving, dry heat, chemical sterilants)." },
+  { term: "Antisepsis", simple: "Membasmi kuman di kulit/mukosa", medical: "Chemical reduction of microorganisms on living tissue using antiseptic agents (alcohol, chlorhexidine, povidone-iodine)." },
+  { term: "Gout", simple: "Sakit sendi akibat tumpukan kristal asam urat", medical: "Crystal deposition disease caused by hyperuricemia → monosodium urate crystals in joints and soft tissues." },
+  { term: "LILA", simple: "Ukur lingkar lengan untuk cek gizi", medical: "Mid-Upper Arm Circumference: anthropometric indicator of muscle and subcutaneous fat stores; proxy for nutritional status." },
+  { term: "BMI / IMT", simple: "Indeks berat vs tinggi untuk cek gizi", medical: "Body Mass Index: weight(kg)/height(m)²; screening tool for underweight, overweight, and obesity." },
+  { term: "Granulation Tissue", simple: "Jaringan merah berbintik di luka yang sedang sembuh", medical: "Proliferative tissue composed of new capillaries, fibroblasts, and inflammatory cells filling wound defects during healing." },
+  { term: "Keloid", simple: "Parut yang tumbuh berlebihan melewati luka", medical: "Benign fibroproliferative tumor of dermal scar tissue extending beyond original wound margins with genetic predisposition." },
+  { term: "Resep", simple: "Perintah tertulis dokter ke apoteker", medical: "Written legal order from authorized prescriber to pharmacist to dispense specific medication to a patient." },
+  { term: "Signatura", simple: "Cara pakai obat di resep", medical: "Portion of prescription containing directions for patient use: dose, frequency, route, duration, and special instructions." },
+  { term: "Anamnesis", simple: "Tanya jawab keluhan pasien", medical: "Comprehensive medical history obtained through systematic interview: chief complaint, HPI, PMH, FH, SH, ROS." },
+  { term: "Diagnosis Banding", simple: "Daftar kemungkinan penyakit", medical: "Differential diagnosis: list of potential diagnoses ranked by probability, severity, and treatability." },
+  { term: "Th1", simple: "Sel T helper untuk lawan kuman di dalam sel", medical: "T helper 1 subset producing IFN-γ and IL-2; activates macrophages and CD8+ CTLs for intracellular pathogen defense." },
+  { term: "Th2", simple: "Sel T helper untuk lawan cacing dan alergi", medical: "T helper 2 subset producing IL-4, IL-5, IL-13; drives humoral immunity, IgE production, and eosinophil responses." },
+  { term: "Hemostasis", simple: "Menghentikan pendarahan", medical: "Physiologic process of stopping bleeding via vasoconstriction, platelet plug formation, and coagulation cascade." },
+  { term: "Angiogenesis", simple: "Pertumbuhan pembuluh darah baru", medical: "Formation of new blood vessels from pre-existing vasculature via endothelial sprouting, driven by VEGF, FGF, and angiopoietins." },
+  { term: "LPS", simple: "Toksin dari bakteri Gram-negatif", medical: "Lipopolysaccharide: major outer membrane component of Gram-negative bacteria; potent activator of innate immunity via TLR4." },
+  { term: "CRP", simple: "Protein darah yang naik saat infeksi", medical: "C-Reactive Protein: acute phase reactant synthesized by liver in response to IL-6; marker of inflammation and infection." },
+  { term: "Makrofag", simple: "Sel besar pemakan kuman dan sisa jaringan", medical: "Phagocytic cells derived from monocytes; professional APCs producing cytokines and bridging innate-adaptive immunity." },
+  { term: "Neutrofil", simple: "Sel darah putih pertama di lokasi infeksi", medical: "Polymorphonuclear leukocytes: primary cellular defenders in acute inflammation with short lifespan and potent microbicidal granules." },
+  { term: "Osteofil", simple: "Sel darah putih melawan parasit dan alergi", medical: "Eosinophils: granulocytes with bilobed nuclei containing MBP and EPO; defense against helminths and mediators of allergic inflammation." }
+];
+
+/* ===== SINGKATAN DATA ===== */
+const singkatan = [
+  { abbr: "ADME", full: "Absorption, Distribution, Metabolism, Excretion", meaning: "Empat fase perjalanan obat di dalam tubuh" },
+  { abbr: "KGB", full: "Kelenjar Getah Bening", meaning: "Lymph node; organ limfoid sekunder tempat aktivasi limfosit" },
+  { abbr: "PRR", full: "Pattern Recognition Receptors", meaning: "Reseptor sel imun yang mengenali pola umum patogen (PAMPs) dan sinyal kerusakan (DAMPs)" },
+  { abbr: "PAMPs", full: "Pathogen-Associated Molecular Patterns", meaning: "Struktur molekuler mikroba yang dikenali sistem imun innate" },
+  { abbr: "DAMPs", full: "Damage-Associated Molecular Patterns", meaning: "Molekul endogen dari sel rusak yang memicu inflamasi" },
+  { abbr: "TLR", full: "Toll-Like Receptors", meaning: "Keluarga reseptor membran yang mengenali komponen mikroba" },
+  { abbr: "LPS", full: "Lipopolysaccharide", meaning: "Komponen dinding sel bakteri Gram-negatif; endotoksin poten" },
+  { abbr: "CRP", full: "C-Reactive Protein", meaning: "Protein fase akut yang meningkat saat infeksi/inflamasi" },
+  { abbr: "IFN", full: "Interferon", meaning: "Sitokin antivirus yang menginduksi keadaan resisten pada sel sekitar" },
+  { abbr: "NK", full: "Natural Killer", meaning: "Sel limfoid innate yang membunuh sel terinfeksi virus dan tumor" },
+  { abbr: "APC", full: "Antigen Presenting Cell", meaning: "Sel yang menyajikan antigen ke limfosit T (makrofag, sel dendritik, sel B)" },
+  { abbr: "MHC", full: "Major Histocompatibility Complex", meaning: "Molekul permukaan sel yang menyajikan peptida antigen ke sel T" },
+  { abbr: "CTL", full: "Cytotoxic T Lymphocyte", meaning: "Sel T CD8+ pembunuh sel terinfeksi virus atau sel tumor" },
+  { abbr: "ADCC", full: "Antibody-Dependent Cellular Cytotoxicity", meaning: "Pembunuhan sel target yang dilapisi antibodi oleh sel NK atau makrofag" },
+  { abbr: "Ig", full: "Immunoglobulin", meaning: "Antibodi yang diproduksi sel B/plasma cells" },
+  { abbr: "Th1", full: "T helper 1", meaning: "Subset sel T CD4+ yang mengaktifkan makrofag dan respons seluler" },
+  { abbr: "Th2", full: "T helper 2", meaning: "Subset sel T CD4+ yang mendukung respons humoral dan alergi" },
+  { abbr: "CYP450", full: "Cytochrome P450", meaning: "Superfamili enzim hepar yang memetabolisme obat fase I" },
+  { abbr: "T1/2", full: "Waktu Paruh", meaning: "Waktu konsentrasi obat berkurang 50% di plasma" },
+  { abbr: "IV", full: "Intravena", meaning: "Pemberian obat langsung ke pembuluh darah vena" },
+  { abbr: "IM", full: "Intramuskular", meaning: "Pemberian obat ke jaringan otot" },
+  { abbr: "SC", full: "Subkutan", meaning: "Pemberian obak ke jaringan bawah kulit" },
+  { abbr: "PO", full: "Per Oral", meaning: "Pemberian obat melalui mulut" },
+  { abbr: "BID", full: "Bis In Die", meaning: "Dua kali sehari" },
+  { abbr: "TID", full: "Ter In Die", meaning: "Tiga kali sehari" },
+  { abbr: "QID", full: "Quater In Die", meaning: "Empat kali sehari" },
+  { abbr: "PRN", full: "Pro Re Nata", meaning: "Bila perlu" },
+  { abbr: "R/", full: "Recipe", meaning: "Ambillah — tanda pembuka resep" },
+  { abbr: "S.", full: "Signa", meaning: "Tanda pakai — petunjuk penggunaan obat di resep" },
+  { abbr: "DD", full: "Diebus Detur / Da In Die", meaning: "Sehari" },
+  { abbr: "DTD", full: "Da Tales Doses", meaning: "Berikan sebanyak dosis tersebut" },
+  { abbr: "GTT", full: "Guttae", meaning: "Tetes" },
+  { abbr: "M.F.", full: "Misce Fac", meaning: "Campur dan buat" },
+  { abbr: "No.", full: "Numero", meaning: "Jumlah" },
+  { abbr: "CITO", full: "Cito", meaning: "Segera — tanda resep yang harus didahulukan" },
+  { abbr: "OWA", full: "Obat Wajib Apotek", meaning: "Obat keras yang boleh diserahkan tanpa resep namun harus oleh apoteker" },
+  { abbr: "DOEN", full: "Daftar Obat Esensial Nasional", meaning: "Daftar obat prioritas untuk pelayanan kesehatan dasar" },
+  { abbr: "FRS", full: "Formularium Rumah Sakit", meaning: "Daftar obat yang disepakati untuk penggunaan di suatu rumah sakit" },
+  { abbr: "BSA", full: "Body Surface Area", meaning: "Luas permukaan tubuh untuk perhitungan dosis obat" },
+  { abbr: "BB", full: "Berat Badan", meaning: "Parameter antropometri dalam kilogram" },
+  { abbr: "TB", full: "Tinggi Badan", meaning: "Parameter antropometri dalam sentimeter" },
+  { abbr: "LILA", full: "Lingkar Lengan Atas", meaning: "Indikator status gizi dan cadangan lemak/otot" },
+  { abbr: "TLBK", full: "Tebal Lemak Bawah Kulit", meaning: "Pengukuran lipatan kulit untuk estimasi lemak tubuh" },
+  { abbr: "RLPP", full: "Rasio Lingkar Pinggang Panggul", meaning: "Indikator distribusi lemak visceral dan risiko metabolik" },
+  { abbr: "BMI/IMT", full: "Body Mass Index / Indeks Massa Tubuh", meaning: "Indeks berat relatif terhadap tinggi badan" },
+  { abbr: "CSF", full: "Cerebrospinal Fluid", meaning: "Cairan serebrospinal dari pungensi lumbal" },
+  { abbr: "AFB", full: "Acid-Fast Bacilli", meaning: "Bakteri tahan asam — khususnya Mycobacterium" },
+  { abbr: "NSAID", full: "Non-Steroidal Anti-Inflammatory Drug", meaning: "Obat antiinflamasi nonsteroid yang menghambat COX" },
+  { abbr: "COX", full: "Cyclooxygenase", meaning: "Enzim pembentuk prostaglandin dari asam arakidonat" },
+  { abbr: "TNF", full: "Tumor Necrosis Factor", meaning: "Sitokin pro-inflamasi utama (TNF-α)" },
+  { abbr: "IL", full: "Interleukin", meaning: "Sitokin yang berkomunikasi antar sel leukosit" },
+  { abbr: "VEGF", full: "Vascular Endothelial Growth Factor", meaning: "Faktor pertumbuhan pembuluh darah" },
+  { abbr: "TGF", full: "Transforming Growth Factor", meaning: "Faktor pertumbuhan yang mengatur fibrosis dan immunosupresi" },
+  { abbr: "PDGF", full: "Platelet-Derived Growth Factor", meaning: "Faktor pertumbuhan dari platelet untuk rekrutmen fibroblast" },
+  { abbr: "FGF", full: "Fibroblast Growth Factor", meaning: "Faktor pertumbuhan fibroblast dan angiogenesis" },
+  { abbr: "EGF", full: "Epithelial Growth Factor", meaning: "Faktor pertumbuhan epitel untuk re-epitelialisasi" },
+  { abbr: "ECM", full: "Extracellular Matrix", meaning: "Matriks luar sel yang memberi struktur jaringan" },
+  { abbr: "SIP", full: "Surat Izin Praktik", meaning: "Izin resmi praktik dokter" },
+  { abbr: "URI", full: "Upper Respiratory Infection", meaning: "Infeksi saluran napas atas" },
+  { abbr: "AOM", full: "Acute Otitis Media", meaning: "Otitis media akut" },
+  { abbr: "SLE", full: "Systemic Lupus Erythematosus", meaning: "Penyakit autoimun sistemik" },
+  { abbr: "RA", full: "Rheumatoid Arthritis", meaning: "Artritis autoimun kronik" },
+  { abbr: "FNAB", full: "Fine Needle Aspiration Biopsy", meaning: "Biopsi aspirasi jarum halus" },
+  { abbr: "TB", full: "Tuberkulosis", meaning: "Infeksi kronik oleh Mycobacterium tuberculosis" },
+  { abbr: "MAC", full: "Membrane Attack Complex", meaning: "Komplemen C5b-9 yang melisis sel target" },
+  { abbr: "TORCH", full: "Toxoplasma, Rubella, CMV, Herpes, HIV/Syphilis", meaning: "Agen infeksi intrauterin yang menyebabkan malformasi kongenital" },
+  { abbr: "DTT", full: "Disinfeksi Tingkat Tinggi", meaning: "Proses eliminasi hampir semua mikroba termasuk some viruses dan spores" },
+  { abbr: "BSO", full: "Bentuk Sediaan Obat", meaning: "Formulasi fisik obat (tablet, kapsul, sirup, injeksi)" },
+  { abbr: "IMP", full: "Inosine Monophosphate", meaning: "Intermediate purine nucleotide dalam sintesis AMP dan GMP" },
+  { abbr: "PRPP", full: "Phosphoribosyl Pyrophosphate", meaning: "Donor ribose phosphate untuk sintesis purin dan pirimidin" },
+  { abbr: "HGPRT", full: "Hypoxanthine-Guanine Phosphoribosyltransferase", meaning: "Enzim salvage pathway purin; defisiensinya menyebabkan Lesch-Nyhan syndrome" },
+  { abbr: "APRT", full: "Adenine Phosphoribosyltransferase", meaning: "Enzim salvage pathway untuk adenine" },
+  { abbr: "UTP", full: "Uridine Triphosphate", meaning: "Nucleotide pirimidin aktif untuk sintesis RNA" },
+  { abbr: "CTP", full: "Cytidine Triphosphate", meaning: "Nucleotide pirimidin untuk sintesis fosfolipid membran" },
+  { abbr: "AMP", full: "Adenosine Monophosphate", meaning: "Nucleotide purin; komponen ATP dan second messenger cAMP" },
+  { abbr: "GMP", full: "Guanosine Monophosphate", meaning: "Nucleotide purin; komponen GTP dan second messenger cGMP" }
+];
+
+/* ===== STATE ===== */
+let state = {
+  bookmarks: JSON.parse(localStorage.getItem('medstudy_bookmarks') || '[]'),
+  notes: JSON.parse(localStorage.getItem('medstudy_notes') || '{}'),
+  quizScores: JSON.parse(localStorage.getItem('medstudy_quiz') || '{}'),
+  visited: JSON.parse(localStorage.getItem('medstudy_visited') || '[]'),
+  flashIndex: 0,
+  flashFilter: 'all',
+  currentQuiz: null,
+  currentQuizIndex: 0,
+  currentQuizScore: 0,
+  currentMateriId: null
+};
+
+/* ===== UTILS ===== */
+function saveState() {
+  localStorage.setItem('medstudy_bookmarks', JSON.stringify(state.bookmarks));
+  localStorage.setItem('medstudy_notes', JSON.stringify(state.notes));
+  localStorage.setItem('medstudy_quiz', JSON.stringify(state.quizScores));
+  localStorage.setItem('medstudy_visited', JSON.stringify(state.visited));
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('statMateri').textContent = state.visited.length;
+  document.getElementById('statQuiz').textContent = Object.keys(state.quizScores).length;
+  document.getElementById('statBookmark').textContent = state.bookmarks.length;
+  document.getElementById('dashMateri').textContent = state.visited.length;
+  document.getElementById('dashNotes').textContent = Object.values(state.notes).filter(n => n && n.trim().length > 0).length;
+
+  let totalScore = 0, count = 0;
+  Object.values(state.quizScores).forEach(s => { totalScore += s; count++; });
+  let avg = count ? Math.round(totalScore / count) : 0;
+  document.getElementById('dashQuiz').textContent = avg + '%';
+
+  let totalFlash = 0;
+  materials.forEach(m => { if(state.visited.includes(m.id)) totalFlash += (m.terms ? m.terms.length : 0); });
+  document.getElementById('dashFlash').textContent = totalFlash;
+
+  let pct = Math.min(100, Math.round(((state.visited.length / materials.length) * 0.6 + (count / materials.length) * 0.4) * 100));
+  document.getElementById('progressRing').style.setProperty('--pct', pct);
+  document.getElementById('progressText').textContent = pct + '%';
+}
+
+/* ===== NAVIGATION ===== */
+function switchView(view, extra) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(document.querySelector('[data-view="'+view+'"]')) document.querySelector('[data-view="'+view+'"]').classList.add('active');
+
+  document.querySelectorAll('#views > div').forEach(v => v.classList.add('hidden'));
+
+  if(view === 'materi-detail') {
+    document.getElementById('view-materi-detail').classList.remove('hidden');
+    renderMateriDetail(extra);
+  } else if(view === 'quiz') {
+    document.getElementById('view-quiz').classList.remove('hidden');
+    startQuiz(extra);
+  } else {
+    document.getElementById('view-'+view).classList.remove('hidden');
+  }
+
+  if(view === 'materi') renderMateriList();
+  if(view === 'bookmarks') renderBookmarks();
+  if(view === 'dashboard') renderDashboard();
+  if(view === 'glossary') renderGlossary();
+  if(view === 'singkatan') renderSingkatan();
+  if(view === 'flashcards') renderFlashcards();
+  if(view === 'notes') initNotes();
+  window.scrollTo(0,0);
+}
+
+/* ===== DASHBOARD ===== */
+function renderDashboard() {
+  let recent = materials.filter(m => state.visited.includes(m.id)).slice(-3).reverse();
+  let container = document.getElementById('recentMateri');
+  if(!recent.length) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">📚</div><p>Belum ada materi yang dibaca. Mulai belajar sekarang!</p></div>';
+    return;
+  }
+  container.innerHTML = recent.map(m => `
+    <div class="materi-card glass" onclick="switchView('materi-detail', ${m.id})">
+      <div class="category">${m.category}</div>
+      <h3>${m.title}</h3>
+      <p>${m.summary}</p>
+    </div>
+  `).join('');
+  updateStats();
+}
+
+/* ===== MATERI LIST ===== */
+function renderMateriList() {
+  let html = materials.map(m => `
+    <div class="materi-card glass" onclick="switchView('materi-detail', ${m.id})">
+      <button class="bookmark-btn ${state.bookmarks.includes(m.id)?'saved':''}" onclick="event.stopPropagation(); toggleBookmark(${m.id})" title="Bookmark">🔖</button>
+      <div class="category">${m.category}</div>
+      <h3>${m.title}</h3>
+      <p>${m.summary}</p>
+      <div class="materi-meta">
+        <span>${m.quiz.length} Soal</span>
+        <span>${state.visited.includes(m.id) ? '✓ Dibaca' : 'Belum dibaca'}</span>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('materiList').innerHTML = html;
+}
+
+function toggleBookmark(id) {
+  if(state.bookmarks.includes(id)) state.bookmarks = state.bookmarks.filter(b => b !== id);
+  else state.bookmarks.push(id);
+  saveState();
+  renderMateriList();
+  if(!document.getElementById('view-bookmarks').classList.contains('hidden')) renderBookmarks();
+}
+
+/* ===== MATERI DETAIL ===== */
+function renderMateriDetail(id) {
+  let m = materials.find(x => x.id === id);
+  if(!m) return;
+  state.currentMateriId = id;
+  if(!state.visited.includes(id)) { state.visited.push(id); saveState(); }
+
+  document.getElementById('materiDetailContent').innerHTML = `
+    <div class="materi-header">
+      <div class="badge badge-teal">${m.category}</div>
+      <h1>${m.title}</h1>
+      <div class="meta">
+        <span>📄 ${m.quiz.length} Soal Latihan</span>
+        <span>🔖 <a href="#" onclick="toggleBookmark(${m.id}); return false;">${state.bookmarks.includes(m.id)?'Tersimpan':'Simpan Bookmark'}</a></span>
+        <span>📝 <a href="#" onclick="switchView('notes'); setNoteSelect(${m.id}); return false;">Catatan</a></span>
+      </div>
+    </div>
+    ${m.content}
+    <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--glass-border);">
+      <h2>📝 Soal Latihan & Ujian</h2>
+      <p style="color: var(--text-muted); margin-bottom: 16px;">Uji pemahaman Anda dengan ${m.quiz.length} soal pilihan ganda.</p>
+      <button class="glass-btn" style="font-size: 1.1rem; padding: 14px 28px;" onclick="switchView('quiz', ${m.id})">▶ Mulai Quiz</button>
+    </div>
+  `;
+}
+
+function toggleLang(btn, type) {
+  let parent = btn.closest('.content-body');
+  parent.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  parent.querySelectorAll('.lang-section').forEach(s => s.classList.add('hidden'));
+  parent.querySelector('[data-lang="'+type+'"]').classList.remove('hidden');
+}
+
+/* ===== GLOSSARY ===== */
+function renderGlossary(filter='all') {
+  let letters = [...new Set(glossary.map(g => g.term[0].toUpperCase()))].sort();
+  let filterHtml = '<button class="abc-chip '+(filter==='all'?'active':'')+'" onclick="renderGlossary('all')">Semua</button>' +
+    letters.map(l => `<button class="abc-chip ${filter===l?'active':''}" onclick="renderGlossary('${l}')">${l}</button>`).join('');
+  document.getElementById('glossFilter').innerHTML = filterHtml;
+
+  let items = filter === 'all' ? glossary : glossary.filter(g => g.term[0].toUpperCase() === filter);
+  document.getElementById('glossaryList').innerHTML = items.map(g => `
+    <div class="gloss-card glass">
+      <div class="gloss-term">📘 ${g.term}</div>
+      <div class="gloss-simple">💡 ${g.simple}</div>
+      <div class="gloss-med">🩺 ${g.medical}</div>
+    </div>
+  `).join('');
+}
+
+/* ===== SINGKATAN ===== */
+function renderSingkatan(filter='all') {
+  let letters = [...new Set(singkatan.map(s => s.abbr[0].toUpperCase()))].sort();
+  let filterHtml = '<button class="abc-chip '+(filter==='all'?'active':'')+'" onclick="renderSingkatan('all')">Semua</button>' +
+    letters.map(l => `<button class="abc-chip ${filter===l?'active':''}" onclick="renderSingkatan('${l}')">${l}</button>`).join('');
+  document.getElementById('singFilter').innerHTML = filterHtml;
+
+  let items = filter === 'all' ? singkatan : singkatan.filter(s => s.abbr[0].toUpperCase() === filter);
+  document.getElementById('singkatanList').innerHTML = items.map(s => `
+    <div class="sing-card glass">
+      <div class="sing-abbr">${s.abbr}</div>
+      <div class="sing-full">${s.full}</div>
+      <div class="sing-mean">${s.meaning}</div>
+    </div>
+  `).join('');
+}
+
+/* ===== FLASHCARDS ===== */
+function getFlashcards() {
+  let cards = [];
+  materials.forEach(m => {
+    if(state.flashFilter !== 'all' && m.id != state.flashFilter) return;
+    // Use terms if available, else use quiz questions simplified
+    if(m.terms && m.terms.length) {
+      m.terms.forEach(t => {
+        let g = glossary.find(x => x.term.toLowerCase() === t.toLowerCase());
+        if(g) cards.push({ q: g.term, a: g.medical, simple: g.simple, materi: m.title });
+      });
+    }
+    // Add quiz-based flashcards
+    m.quiz.forEach(q => {
+      cards.push({ q: q.q, a: q.options[q.correct], simple: q.expl, materi: m.title });
+    });
+  });
+  return cards;
+}
+
+function renderFlashcards() {
+  state.flashFilter = document.getElementById('flashFilter').value;
+  let cards = getFlashcards();
+  document.getElementById('flashTotal').textContent = cards.length;
+  if(!cards.length) {
+    document.getElementById('flashQ').textContent = 'Tidak ada kartu untuk filter ini.';
+    document.getElementById('flashA').textContent = '';
+    document.getElementById('flashSimple').textContent = '';
+    return;
+  }
+  if(state.flashIndex >= cards.length) state.flashIndex = 0;
+  let c = cards[state.flashIndex];
+  document.getElementById('flashPos').textContent = state.flashIndex + 1;
+  document.getElementById('flashQ').textContent = c.q;
+  document.getElementById('flashA').textContent = c.a;
+  document.getElementById('flashSimple').textContent = '💡 ' + c.simple + ' | 📚 ' + c.materi;
+  document.getElementById('flashInner').classList.remove('flipped');
+}
+
+function flipFlash() {
+  document.getElementById('flashInner').classList.toggle('flipped');
+}
+
+function nextFlash() {
+  let cards = getFlashcards();
+  state.flashIndex = (state.flashIndex + 1) % cards.length;
+  renderFlashcards();
+}
+
+function prevFlash() {
+  let cards = getFlashcards();
+  state.flashIndex = (state.flashIndex - 1 + cards.length) % cards.length;
+  renderFlashcards();
+}
+
+function shuffleFlash() {
+  state.flashIndex = Math.floor(Math.random() * getFlashcards().length);
+  renderFlashcards();
+}
+
+/* Populate flash filter */
+let flashSelect = document.getElementById('flashFilter');
+materials.forEach(m => {
+  let opt = document.createElement('option');
+  opt.value = m.id;
+  opt.textContent = m.title;
+  flashSelect.appendChild(opt);
+});
+
+/* ===== QUIZ ===== */
+function startQuiz(materiId) {
+  let m = materials.find(x => x.id === materiId);
+  state.currentQuiz = m;
+  state.currentQuizIndex = 0;
+  state.currentQuizScore = 0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  let m = state.currentQuiz;
+  let q = m.quiz[state.currentQuizIndex];
+  let pct = ((state.currentQuizIndex) / m.quiz.length) * 100;
+  let letters = ['A','B','C','D'];
+
+  document.getElementById('quizContent').innerHTML = `
+    <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${pct}%"></div></div>
+    <div class="quiz-q"><span class="badge badge-blue">Soal ${state.currentQuizIndex+1}/${m.quiz.length}</span><br>${q.q}</div>
+    <div class="quiz-options" id="quizOptions">
+      ${q.options.map((opt,i) => `
+        <div class="quiz-opt" onclick="selectQuizOption(${i})">
+          <div class="opt-letter">${letters[i]}</div>
+          <div>${opt}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="quiz-explanation" id="quizExpl"></div>
+    <div style="margin-top:20px; text-align:right;">
+      <button class="glass-btn hidden" id="quizNext" onclick="nextQuizQuestion()">Lanjut →</button>
+    </div>
+  `;
+}
+
+function selectQuizOption(idx) {
+  let m = state.currentQuiz;
+  let q = m.quiz[state.currentQuizIndex];
+  let opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i) => {
+    o.classList.add('disabled');
+    if(i === q.correct) o.classList.add('correct');
+    else if(i === idx && i !== q.correct) o.classList.add('wrong');
+  });
+  if(idx === q.correct) state.currentQuizScore++;
+
+  let expl = document.getElementById('quizExpl');
+  expl.innerHTML = '<strong>Penjelasan:</strong> ' + q.expl;
+  expl.classList.add('show');
+  document.getElementById('quizNext').classList.remove('hidden');
+}
+
+function nextQuizQuestion() {
+  state.currentQuizIndex++;
+  let m = state.currentQuiz;
+  if(state.currentQuizIndex >= m.quiz.length) {
+    let pct = Math.round((state.currentQuizScore / m.quiz.length) * 100);
+    state.quizScores[m.id] = pct;
+    saveState();
+    document.getElementById('quizContent').innerHTML = `
+      <div class="quiz-result">
+        <h2>🎉 Quiz Selesai!</h2>
+        <div style="font-size:3rem; font-weight:700; margin:16px 0; color: var(--primary);">${pct}%</div>
+        <p style="color: var(--text-muted);">Benar ${state.currentQuizScore} dari ${m.quiz.length} soal</p>
+        <button class="glass-btn" onclick="switchView('materi-detail', ${m.id})" style="margin-top:20px;">Kembali ke Materi</button>
+        <button class="glass-btn" onclick="switchView('materi')" style="margin-top:12px;">Ke Daftar Materi</button>
+      </div>
+    `;
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+function closeQuiz() {
+  if(state.currentQuiz) switchView('materi-detail', state.currentQuiz.id);
+  else switchView('materi');
+}
+
+/* ===== NOTES ===== */
+function initNotes() {
+  let sel = document.getElementById('noteSelect');
+  sel.innerHTML = '<option value="">Pilih Materi...</option>' + materials.map(m => `<option value="${m.id}">${m.title}</option>`).join('');
+  document.getElementById('noteArea').value = '';
+  if(state.currentMateriId) setNoteSelect(state.currentMateriId);
+}
+
+function setNoteSelect(id) {
+  document.getElementById('noteSelect').value = id;
+  loadNote();
+}
+
+function loadNote() {
+  let id = document.getElementById('noteSelect').value;
+  document.getElementById('noteArea').value = state.notes[id] || '';
+}
+
+document.getElementById('noteArea').addEventListener('input', function() {
+  let id = document.getElementById('noteSelect').value;
+  if(id) { state.notes[id] = this.value; saveState(); }
+});
+
+/* ===== BOOKMARKS ===== */
+function renderBookmarks() {
+  let items = materials.filter(m => state.bookmarks.includes(m.id));
+  let container = document.getElementById('bookmarkList');
+  if(!items.length) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">🔖</div><p>Belum ada materi yang di-bookmark. Simpan materi penting untuk akses cepat!</p></div>';
+    return;
+  }
+  container.innerHTML = items.map(m => `
+    <div class="materi-card glass" onclick="switchView('materi-detail', ${m.id})">
+      <button class="bookmark-btn saved" onclick="event.stopPropagation(); toggleBookmark(${m.id})">🔖</button>
+      <div class="category">${m.category}</div>
+      <h3>${m.title}</h3>
+      <p>${m.summary}</p>
+    </div>
+  `).join('');
+}
+
+/* ===== SEARCH ===== */
+function handleSearch(query) {
+  query = query.toLowerCase().trim();
+  if(!query) { switchView('dashboard'); return; }
+  switchView('search');
+  document.getElementById('searchDesc').textContent = 'Hasil pencarian untuk: "' + query + '"';
+
+  let materiHits = materials.filter(m =>
+    m.title.toLowerCase().includes(query) ||
+    m.summary.toLowerCase().includes(query) ||
+    m.category.toLowerCase().includes(query)
+  );
+
+  let glossHits = glossary.filter(g =>
+    g.term.toLowerCase().includes(query) ||
+    g.simple.toLowerCase().includes(query) ||
+    g.medical.toLowerCase().includes(query)
+  );
+
+  let singHits = singkatan.filter(s =>
+    s.abbr.toLowerCase().includes(query) ||
+    s.full.toLowerCase().includes(query) ||
+    s.meaning.toLowerCase().includes(query)
+  );
+
+  let html = '';
+  if(materiHits.length) {
+    html += '<h3 style="margin:20px 0 12px;">📚 Materi</h3><div class="materi-grid">' +
+      materiHits.map(m => `
+        <div class="materi-card glass" onclick="switchView('materi-detail', ${m.id})">
+          <div class="category">${m.category}</div>
+          <h3>${m.title}</h3>
+          <p>${m.summary}</p>
+        </div>
+      `).join('') + '</div>';
+  }
+  if(glossHits.length) {
+    html += '<h3 style="margin:20px 0 12px;">🔍 Istilah Medis</h3><div class="gloss-grid">' +
+      glossHits.map(g => `
+        <div class="gloss-card glass">
+          <div class="gloss-term">📘 ${g.term}</div>
+          <div class="gloss-simple">💡 ${g.simple}</div>
+          <div class="gloss-med">🩺 ${g.medical}</div>
+        </div>
+      `).join('') + '</div>';
+  }
+  if(singHits.length) {
+    html += '<h3 style="margin:20px 0 12px;">🔤 Singkatan</h3><div class="sing-grid">' +
+      singHits.map(s => `
+        <div class="sing-card glass">
+          <div class="sing-abbr">${s.abbr}</div>
+          <div class="sing-full">${s.full}</div>
+          <div class="sing-mean">${s.meaning}</div>
+        </div>
+      `).join('') + '</div>';
+  }
+  if(!materiHits.length && !glossHits.length && !singHits.length) {
+    html = '<div class="empty-state"><div class="icon">🔎</div><p>Tidak ditemukan hasil untuk pencarian ini. Coba kata kunci lain.</p></div>';
+  }
+  document.getElementById('searchResults').innerHTML = html;
+}
+
+/* ===== INIT ===== */
+renderDashboard();
+renderMateriList();
+renderGlossary();
+renderSingkatan();
+renderFlashcards();
+updateStats();
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', e => {
+  if(!document.getElementById('view-flashcards').classList.contains('hidden')) {
+    if(e.key === 'ArrowRight') nextFlash();
+    if(e.key === 'ArrowLeft') prevFlash();
+    if(e.key === ' ') { e.preventDefault(); flipFlash(); }
+  }
+});
+</script>
+</body>
+</html>
